@@ -232,7 +232,7 @@ svg.ic{width:24px;height:24px;color:var(--silverHi);filter:drop-shadow(0 1px 0 #
 .book::after{display:none}
 .pg{position:relative;overflow:auto;padding:16px 16px 26px;color:#2a1d14;
  background:
-  repeating-linear-gradient(180deg,transparent 0 25px,rgba(110,80,50,.16) 25px 26px),
+  repeating-linear-gradient(180deg,transparent 0 18px,rgba(110,80,50,.16) 18px 19px),
   radial-gradient(ellipse at 50% 40%,rgba(255,248,225,.55),transparent 70%),
   radial-gradient(circle at 80% 90%,rgba(140,100,50,.18),transparent 30%),
   #dccdaa;background-attachment:local}
@@ -266,6 +266,17 @@ svg.ic{width:24px;height:24px;color:var(--silverHi);filter:drop-shadow(0 1px 0 #
 #noteRead h3{color:#2a1a10!important;letter-spacing:0!important}#noteRead h3.sonh{color:#1c2436!important}#noteRead{max-height:none!important}
 .card.leather #bagCap{display:none}
 @media (orientation:landscape) and (max-height:540px){.book{height:calc(100vh - 150px)!important;max-height:none}.card.leather{padding:10px}}
+
+/* smaller journal writing */
+.hand{font-size:14px!important;line-height:19px!important;margin:0 0 9px!important}
+.hand.son,#noteRead p.hand.son{font-size:16px!important;line-height:19px!important}
+.hand.dad,#noteRead p.hand.dad{font-size:12.5px!important;line-height:19px!important}
+.pr h3.dadh{font-size:15px!important}.pr h3.sonh{font-size:19px!important}.pr h3{margin:0 0 7px!important}
+.pg h4{font-size:11px!important;margin:0 0 6px!important}
+.toc{font-size:12.5px!important;line-height:15px!important;padding:3px 2px!important}.toc.son{font-size:15px!important}.toc .pn{font-size:11px!important}
+.crr{font-size:15px!important;line-height:18px!important}.crr.new{font-size:12.5px!important}
+.crd{font-size:12px!important;line-height:17px!important}.crneed{font-size:15px!important;line-height:18px!important}.crout{font-size:16px!important}
+.folio{font-size:10px!important;margin-top:10px!important}.pback{font-size:12px!important}
 </style>
 <style>#toolRing{position:fixed;width:0;height:0;z-index:40;pointer-events:none}#toolRing .tr{position:absolute;left:0;top:0;width:60px;height:60px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:radial-gradient(circle at 38% 30%,#3d414a,#121317);border:2px solid #8a929c;box-shadow:0 3px 0 #000,0 0 0 1px #000;color:var(--bone);transition:transform .08s}
 #toolRing .tr span{font-family:var(--cap);font-size:8px;letter-spacing:.04em;white-space:nowrap;position:absolute;bottom:-15px;text-shadow:0 1px 2px #000}#toolRing .tr.sel{border-color:var(--bloodHi);box-shadow:0 0 14px rgba(210,58,64,.6),0 3px 0 #000}#toolRing .tr.cur::after{content:'';position:absolute;top:2px;right:6px;width:7px;height:7px;border-radius:50%;background:#e8d9a8}</style><script>
@@ -1378,10 +1389,10 @@ function drawAnchors(cX,cY){{const it=items.find(q=>q.k==='whip');if(it&&!it.tak
   ctx.strokeStyle='#6a4a2a';ctx.lineWidth=Math.max(1.5,T*.05);ctx.beginPath();ctx.arc(x,y+T*.08,T*.09,0,7);ctx.stroke()}}
 // --- whip attack ---
 const WL=2.6;
-function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;let a;
- P.whipLow=0;if(mag>.3){a=Math.round(Math.atan2(iy,ix)/(PI/4))*(PI/4);if((P.ground||P.state==='crouch')&&Math.sin(a)>.1){const sx=Math.cos(a);a=Math.abs(sx)>.1?(sx>0?0:PI):(P.face>0?0:PI);P.whipLow=1}}else a=P.face>0?0:PI;if(P.state==='crouch'&&Math.abs(Math.sin(a))<.1)P.whipLow=1;
+function whipAimCalc(ix,iy,mag){let a,low=0;if(mag>.3){a=Math.round(Math.atan2(iy,ix)/(PI/4))*(PI/4);if((P.ground||P.state==='crouch')&&Math.sin(a)>.1){const sx=Math.cos(a);a=Math.abs(sx)>.1?(sx>0?0:PI):(P.face>0?0:PI);low=1}}else a=P.face>0?0:PI;if(P.state==='crouch'&&Math.abs(Math.sin(a))<.1)low=1;return{a,low}}
+function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;const W=whipAimCalc(ix,iy,mag),a=W.a;P.whipLow=W.low;
  if(Math.abs(Math.cos(a))>.1)P.face=Math.cos(a)>0?1:-1;P.whipA=a;P.whipT=.001;P.whipHit=0;sfx('whoosh')}
-function whipOrigin(){return P.whipLow?[P.x+P.w/2+P.face*.15,P.y+P.h-.32]:[P.x+P.w/2+P.face*.12,P.y+(P.state==='crouch'?.35:.42)]}
+function whipOrigin(low){if(low===undefined)low=P.whipLow;return low?[P.x+P.w/2+P.face*.15,P.y+P.h-.32]:[P.x+P.w/2+P.face*.12,P.y+(P.state==='crouch'?.35:.42)]}
 function whipResolve(){const [ox,oy]=whipOrigin(),dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;
  for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;for(let i=0;i<5;i++)parts.push({k:0,x:ox+dx*s,y:oy+dy*s,vx:-dx*2+(Math.random()-.5)*2,vy:-dy*2-Math.random()*2,c:'#ffe7a0',l:.25,r:0,s:.02});break}
  P.whipLen=len;const tx=ox+dx*len,ty=oy+dy*len;sfx('crack');P.crackFx=.09;parts.push({k:1,x:tx,y:ty,vx:0,vy:-.2,s:.18,l:.4});for(let i=0;i<7;i++)parts.push({k:0,x:tx,y:ty,vx:(Math.random()-.5)*4+dx*2,vy:(Math.random()-.5)*4+dy*2,c:i%2?'#fff4d0':'#ffd27a',l:.18,r:0,s:.02});if(P.whipLow)for(let i=0;i<5;i++)parts.push({k:1,x:ox+dx*(.6+i*.4),y:oy+.25,vx:dx*.5,vy:-.3,s:.1,l:.4});
@@ -1435,6 +1446,19 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
  for(let i=0;i<pts.length-1;i++){const k=i/(pts.length-1);ctx.strokeStyle='#a8743e';ctx.lineWidth=Math.max(1,T*(.05-.035*k));ctx.beginPath();ctx.moveTo(X(pts[i][0]),Y(pts[i][1]));ctx.lineTo(X(pts[i+1][0]),Y(pts[i+1][1]));ctx.stroke()}}
 
 setTimeout(()=>setEquip(equip),0);
+
+/* aim preview: where the whip will land */
+function drawWhipAim(t,cX,cY){if(equip!=='whip'||!owned.includes('whip')||P.mode!=='normal'||P.whipT>0||P.state==='prone'||P.blocking)return;
+ const mag=P.aimMag||0;if(mag<=.35)return;const W=whipAimCalc(P.aimX,P.aimY,mag),[ox,oy]=whipOrigin(W.low),dx=Math.cos(W.a),dy=Math.sin(W.a);
+ let len=WL,wall=false;for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;wall=true;break}
+ let anc=null;if(dy<-.3){let bd=.62;for(const a of anchors){const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;anc=a}}}
+ const X=x=>x*T-cX,Y=y=>y*T-cY,pulse=.6+.4*Math.sin(t*8);
+ ctx.save();ctx.setLineDash([T*.12,T*.14]);ctx.lineWidth=Math.max(1,T*.04);ctx.strokeStyle='rgba(255,226,160,.4)';ctx.beginPath();ctx.moveTo(X(ox+dx*.3),Y(oy+dy*.3));
+ if(anc){ctx.lineTo(X(anc.x),Y(anc.y))}else ctx.lineTo(X(ox+dx*len),Y(oy+dy*len));ctx.stroke();ctx.setLineDash([]);
+ if(anc){const r=T*.32;ctx.strokeStyle=`rgba(140,230,255,${.55+.4*pulse})`;ctx.lineWidth=Math.max(1.5,T*.06);ctx.beginPath();ctx.arc(X(anc.x),Y(anc.y),r,0,7);ctx.stroke();ctx.beginPath();ctx.arc(X(anc.x),Y(anc.y),r*.35,0,7);ctx.fillStyle='rgba(140,230,255,.8)';ctx.fill()}
+ else{const tx=X(ox+dx*len),ty=Y(oy+dy*len),r=T*.22;ctx.strokeStyle=wall?`rgba(255,170,120,${.5+.4*pulse})`:`rgba(255,226,160,${.5+.4*pulse})`;ctx.lineWidth=Math.max(1.5,T*.06);
+  ctx.beginPath();ctx.arc(tx,ty,r,0,7);ctx.stroke();for(let i=0;i<4;i++){const q=i*PI/2+PI/4;ctx.beginPath();ctx.moveTo(tx+Math.cos(q)*r*.55,ty+Math.sin(q)*r*.55);ctx.lineTo(tx+Math.cos(q)*r*1.4,ty+Math.sin(q)*r*1.4);ctx.stroke()}}
+ ctx.restore()}
 
 for(const k of['cside','cdown','cup','pdig','guard','cguard'])KEYS[k]=SHV[k];KEYS.sside=SHV.sside;KEYS.sside2=SHV.sside2;KEYS.sdown=SHV.sdown;{const _kp=keyPose;keyPose=(m,t)=>SHV[m]?shovelPose(m,t):_kp(m,t)}
 KEYS.smelee={len:1.0,hit:.36,k:[[0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3}],[.26,{dr:0,ln:-.2,ha:-1.7,hd:16,pa:-2.1},'io'],[.36,{dr:6,ln:.36,ha:.55,hd:21,pa:.35},'in'],[.46,{dr:5,ln:.3,ha:.45,hd:20,pa:.2},'out'],[1.0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3},'io']]};
@@ -1922,7 +1946,7 @@ function draw(t,dt){
  const s=T/32;ctx.fillStyle='#ff4a3a';for(const b of bugs)if(Math.abs(b.y-P.y)<24){const ex=(b.x+b.w/2)*T-cX+b.dir*14*s,ey=(b.y+b.h)*T-cY-7.5*s;ctx.fillRect(ex-1.2*s,ey,2*s,2*s)}
  ctx.font=`600 ${Math.round(T*.4)}px system-ui,sans-serif`;ctx.textAlign='left';
  for(const f of floats){ctx.globalAlpha=Math.min(1,f.l*2);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x*T-cX,f.y*T-cY)}ctx.globalAlpha=1;
- if(P.hasTools&&P.mode==='normal'&&(P.digging||(P.aimMag||0)>.35&&Math.abs(Math.atan2(-P.aimY,Math.abs(P.aimX)))>.3)){const A=digAim();if(A){const c=T/CS;ctx.strokeStyle='rgba(255,240,200,.35)';ctx.lineWidth=1;for(let cy=Math.floor((A.p[1]-A.ry)*CS);cy<=Math.floor((A.p[1]+A.ry)*CS);cy++)for(let cx=Math.floor((A.p[0]-A.rx)*CS);cx<=Math.floor((A.p[0]+A.rx)*CS);cx++){if(cx<0||cx>=CW||cy<0||cy>=CH||!map[cy*CW+cx])continue;if(Math.hypot(((cx+.5)/CS-A.p[0])/A.rx,((cy+.5)/CS-A.p[1])/A.ry)>1)continue;ctx.strokeRect(Math.round(cx*c-cX)+.5,Math.round(cy*c-cY)+.5,Math.round(c)-1,Math.round(c)-1)}}}
+ drawWhipAim(t,cX,cY);if(P.hasTools&&P.mode==='normal'&&(P.digging||(P.aimMag||0)>.35)){const A=digAim();if(A){const c=T/CS;ctx.fillStyle='rgba(255,240,200,.12)';ctx.strokeStyle='rgba(255,240,200,.55)';ctx.lineWidth=1;for(let cy=Math.floor((A.p[1]-A.ry)*CS);cy<=Math.floor((A.p[1]+A.ry)*CS);cy++)for(let cx=Math.floor((A.p[0]-A.rx)*CS);cx<=Math.floor((A.p[0]+A.rx)*CS);cx++){if(cx<0||cx>=CW||cy<0||cy>=CH||!map[cy*CW+cx])continue;if(Math.hypot(((cx+.5)/CS-A.p[0])/A.rx,((cy+.5)/CS-A.p[1])/A.ry)>1)continue;ctx.fillRect(Math.round(cx*c-cX),Math.round(cy*c-cY),Math.round(c),Math.round(c));ctx.strokeRect(Math.round(cx*c-cX)+.5,Math.round(cy*c-cY)+.5,Math.round(c)-1,Math.round(c)-1)}}}
  if(P.mode==='pinned'){const cx=(P.x+P.w/2)*T-cX,cy=(P.y+P.h-2.4)*T-cY;ctx.textAlign='center';ctx.font=`700 ${Math.round(T*.48)}px system-ui,sans-serif`;ctx.fillStyle=Math.floor(t*6)%2?'#ffd25a':'#fff';ctx.fillText('MASH JUMP!',cx,cy);
   for(let i=0;i<4;i++){ctx.fillStyle=i<P.pin.mash?'#ffd25a':'rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(cx+(i-1.5)*T*.32,cy+T*.28,T*.1,0,7);ctx.fill()}}
  if(P.latch){const cx=(P.x+P.w/2)*T-cX,cy=(P.y-.6)*T-cY;ctx.textAlign='center';ctx.font=`700 ${Math.round(T*.46)}px system-ui,sans-serif`;ctx.fillStyle=Math.floor(t*6)%2?'#ffd25a':'#fff';ctx.fillText('MASH DIG!',cx,cy);for(let i=0;i<4;i++){ctx.fillStyle=i<P.latchMash?'#ffd25a':'rgba(255,255,255,.25)';ctx.beginPath();ctx.arc(cx+(i-1.5)*T*.32,cy+T*.28,T*.1,0,7);ctx.fill()}}
@@ -1937,7 +1961,7 @@ addEventListener('resize',resize);addEventListener('orientationchange',()=>setTi
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused&&ready){if(hitStop>0)hitStop-=dt;else update(dt*TSC)}draw(now/1000,dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__g={P,inv,SP,get worms(){return worms},get spiders(){return spiders},get webs(){return webs},items:()=>items,tool:k=>{if(!owned.includes(k))owned.push(k);setEquip(k)},anch:()=>anchors.filter(a=>a.y<20),amb:()=>({ambT,bgBats,bgEyes,bgSpid,nh:bgHoles.length}),aud:()=>AC?[AC.state,mus.bar,+dangerT.toFixed(2)]:null,fb:(x,y)=>floorBelow(x,y),sT:(x,y)=>solidT(x,y),vib:(x,y)=>vibrate(x,y),get map(){return map},CW,get ropes(){return ropes},get specks(){return specks},chk:(x,y)=>check(x,y)};
+window.__g={P,inv,SP,note(id){addNote(id)},bag(a,b){openBag(a,b)},get worms(){return worms},get spiders(){return spiders},get webs(){return webs},items:()=>items,tool:k=>{if(!owned.includes(k))owned.push(k);setEquip(k)},anch:()=>anchors.filter(a=>a.y<20),amb:()=>({ambT,bgBats,bgEyes,bgSpid,nh:bgHoles.length}),aud:()=>AC?[AC.state,mus.bar,+dangerT.toFixed(2)]:null,fb:(x,y)=>floorBelow(x,y),sT:(x,y)=>solidT(x,y),vib:(x,y)=>vibrate(x,y),get map(){return map},CW,get ropes(){return ropes},get specks(){return specks},chk:(x,y)=>check(x,y)};
 setTimeout(()=>{buildAll();gen();spawnCamp(true);hud();ready=true;const b=$('startBtn');b.disabled=false;b.textContent='Start digging'},40);
 }
 
