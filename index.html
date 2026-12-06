@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 4:32 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 4:42 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1553,6 +1553,79 @@ function drawWormSprite(w,cX,cY,t){const H=.95,sc=H*T/44,bx=w.x*T-cX,by=(w.y+.12
  ctx.translate(bx,by);ctx.scale(f,1);ctx.rotate(rot);ctx.scale(sc*sx,sc*sy);ctx.translate(0,dy);
  if(corpse)ctx.translate(-8,0);ctx.drawImage(img,-23,-46);ctx.imageSmoothingEnabled=sm;ctx.restore()}
 
+/* ---------- pixel-art tile set (5x5 art pixels per small block) ---------- */
+const TA=(()=>{
+ const H=(a,b,c=0)=>{let h=(a*374761393+b*668265263+c*2147483647)|0;h=(h^(h>>>13))*1274126177|0;return((h^(h>>>16))>>>0)/4294967296};
+ const pal=s=>s.split(' ');
+ const M={
+  loam:{n:'Loam',r:pal('#2e1d14 #46301f #5c3f28 #6f4e33 #86603f'),sp:'pebble'},
+  clay:{n:'Clay',r:pal('#3a1a12 #5a2a1a #7a3a22 #92492b #a85c36'),sp:'band'},
+  gravel:{n:'Gravel dirt',r:pal('#2c2018 #44331f #5a442c #6a523a #7e6448'),sp:'gravel'},
+  sand:{n:'Sand',r:pal('#5a4a30 #7a6640 #94804f #ab9660 #c4ae76'),sp:'fine'},
+  granite:{n:'Granite',r:pal('#26272b #3a3c42 #4f5259 #666a72 #858a93'),sp:'speck'},
+  slate:{n:'Slate',r:pal('#1a1e26 #262c36 #323a46 #404a58 #55606f'),sp:'layer'},
+  lime:{n:'Limestone',r:pal('#4a4438 #645c4c #7c735f #958b74 #b0a58b'),sp:'shell'},
+  basalt:{n:'Basalt',r:pal('#120e16 #1c1622 #271f2e #33293c #45384f'),sp:'hex'},
+  bed:{n:'Bedrock',r:pal('#08080a #101014 #18181e #22222a #2e2e38'),sp:'chunk'},
+  roots:{n:'Roots',host:'loam',ore:'root',o:pal('#2a1608 #5a3518 #8a5a2c #b48450')},
+  coal:{n:'Coal',host:'granite',ore:'lump',o:pal('#060608 #121218 #24242e #6a7088')},
+  copper:{n:'Copper',host:'loam',ore:'nug',o:pal('#4a2208 #9a4a16 #d8782e #ffc07a'),pat:'#3aa58a'},
+  iron:{n:'Iron',host:'granite',ore:'streak',o:pal('#3a120c #6e2416 #a24a2a #d89a7a')},
+  gold:{n:'Gold',host:'slate',ore:'nug',o:pal('#5a3a06 #a8740e #e6b422 #fff2a0')},
+  silver:{n:'Silver',host:'basalt',ore:'fleck',o:pal('#4a4e58 #8a90a0 #c8ceda #ffffff')},
+  emerald:{n:'Emerald',host:'lime',ore:'gem',o:pal('#04301e #0a6a3e #1fb86a #b8ffd8')},
+  ruby:{n:'Ruby',host:'basalt',ore:'gem',o:pal('#3a0610 #7a0e22 #d82a46 #ffc0cc')},
+  sapphire:{n:'Sapphire',host:'slate',ore:'gem',o:pal('#06143a #0e2e7a #2a68d8 #c0d8ff')},
+  glow:{n:'Glowstone',host:'basalt',ore:'crystal',o:pal('#08303a #0e6a7a #2ad8e8 #e0ffff'),glow:'rgba(60,220,240,'},
+  fossil:{n:'Fossil',host:'lime',ore:'bone',o:pal('#6a6050 #a89c84 #d8ceb6 #f4eedc')},
+  humus:{n:'Organic soil',r:pal('#1c1009 #2c1b0f #3c2817 #4d351f #62452a'),sp:'humus'}};
+ // base pixel for host material at art-pixel (gx,gy) in world art-pixel coords
+ function basePx(m,gx,gy){const r=M[m].r,n=H(gx,gy),n2=H(gx>>1,gy>>1,7),sp=M[m].sp;let v=1.6+n2*1.6+(n-.5)*1.1;
+  if(sp==='band')v+=Math.sin(gy*.9+H(gx>>3,gy>>2,3)*2)*.7;
+  if(sp==='layer')v+=((gy+(H(gx>>2,0,5)*3|0))%4===0)?-1.2:.2;
+  if(sp==='fine')v+=((gx+gy)%2?.3:-.3);
+  if(sp==='speck'&&n>.93)v=n>.97?4.4:0;
+  if(sp==='pebble'&&H(gx>>1,gy>>1,11)>.94)v=(gx&1)+(gy&1)?3.4:4.4;
+  if(sp==='gravel'&&H(gx>>1,gy>>1,13)>.78){return['#5a5a60','#7a7a82','#9a9aa2'][H(gx>>1,gy>>1,14)*3|0]}
+  if(sp==='shell'&&H(gx,gy,17)>.975)return '#d8ceb6';
+  if(sp==='hex'){const a=(gx+((gy>>2)&1)*2)%4===0||gy%4===0;if(a)v-=1.4}
+  if(sp==='chunk')v+=(H(gx>>2,gy>>2,19)-.5)*1.6;
+  if(sp==='humus'){const w=gx+Math.round(Math.sin(gy*.33+H(gx>>3,gy>>3,21)*6)*3);if(((w%11)+11)%11===0&&H(gx,gy>>1,23)>.25)return H(gx,gy,24)>.5?'#8a6a42':'#6e5232';
+   const lf=H(gx>>1,gy>>1,25);if(lf>.972)return lf>.987?'#7c8c3a':'#56662a';if(lf<.012)return '#a08a60'}
+  return r[Math.max(0,Math.min(4,Math.round(v)))]}
+ // ore pixel overlay (returns colour or null). ox,oy = art px inside the 3x3-cell (15x15) tile; seed per tile
+ function orePx(m,tx,ty,lx,ly,gx,gy){const o=M[m].o,s=H(tx,ty,31),t=M[m].ore;
+  if(t==='root'){const k=Math.round(7+Math.sin((ly+s*20)*.45)*3+(s-.5)*4),k2=Math.round(4+Math.sin((lx+s*9)*.5)*2);if(Math.abs(lx-k)<=1&&ly%9!==0)return o[lx===k?2:1+((ly+lx)&1)];if(Math.abs(ly-k2)===0&&lx>3&&lx<12&&s>.5)return o[1];return null}
+  if(t==='nug'||t==='fleck'||t==='gem'||t==='crystal'||t==='lump'){const cs=[];const n=t==='fleck'?7:t==='lump'?3:t==='gem'||t==='crystal'?2:4;
+   for(let i=0;i<n;i++)cs.push([2+H(tx,ty,40+i)*11,2+H(tx,ty,60+i)*11,t==='fleck'?.9:t==='lump'?2.4+H(tx,ty,80+i)*1.4:t==='gem'||t==='crystal'?2.2+H(tx,ty,90+i):1.3+H(tx,ty,80+i)*1.2]);
+   for(const [cx,cy,r] of cs){const dx=lx-cx,dy=ly-cy;
+    if(t==='gem'||t==='crystal'){if(Math.abs(dx)+Math.abs(dy)*.55<=r){const f=dx<-r*.2?2:dx>r*.3?1:2;return(dx===-1&&dy<0)||(Math.abs(dx)<1&&dy<-r*.6)?o[3]:dy>r*.6?o[0]:o[f]}if(Math.abs(dx)+Math.abs(dy)*.55<=r+1)return o[0];continue}
+    const d=Math.hypot(dx,dy);if(d<=r){if(dx<-r*.3&&dy<-r*.3)return o[3];return d>r-.8?o[1]:o[2]}if(d<=r+.7)return o[0]}
+   if(M[m].pat&&H(gx,gy,99)>.94)return M[m].pat;return null}
+  if(t==='streak'){const k=Math.round(lx*.6+s*8+Math.sin(lx*.7+s*5)*1.5);if(ly===k||ly===k+5)return o[2+((lx+ly)%3===0?1:0)];if(ly===k+1||ly===k+6)return o[1];if(H(gx,gy,7)>.9&&Math.abs(ly-k-2.5)<3)return o[0];return null}
+  if(t==='bone'){const k=7+Math.round((s-.5)*4);if(ly===k&&lx>2&&lx<13)return o[2];if((lx===3||lx===12)&&Math.abs(ly-k)<=1)return o[3];if(lx%3===0&&lx>3&&lx<12&&(ly===k-1||ly===k+1)&&s>.3)return o[1];return null}
+  return null}
+ // draw one small block (cell). size = screen px of the cell. nb = [up,right,down,left] air flags
+ function cell(ctx,m,cx,cy,x,y,size,nb){const a=size/5,info=M[m],host=info.host||m,tx=Math.floor(cx/3),ty=Math.floor(cy/3);
+  for(let j=0;j<5;j++)for(let i=0;i<5;i++){const gx=cx*5+i,gy=cy*5+j;let c=info.ore?orePx(m,tx,ty,(cx%3)*5+i,(cy%3)*5+j,gx,gy):null;if(!c)c=basePx(host,gx,gy);
+   // edge treatment
+   const top=nb[0]&&j===0,bot=nb[2]&&j===4,lf=nb[3]&&i===0,rt=nb[1]&&i===4;
+   if((nb[0]&&nb[3]&&i===0&&j===0)||(nb[0]&&nb[1]&&i===4&&j===0)||(nb[2]&&nb[3]&&i===0&&j===4)||(nb[2]&&nb[1]&&i===4&&j===4))continue;
+   if(top)c=shade(c,1.35);else if(nb[0]&&j===1)c=shade(c,1.12);if(bot||lf||rt)c=shade(c,.55);if(nb[2]&&j===3)c=shade(c,.8);
+   ctx.fillStyle=c;ctx.fillRect(Math.floor(x+i*a),Math.floor(y+j*a),Math.ceil(a),Math.ceil(a))}}
+ const SC={};function shade(c,k){const key=c+k;if(SC[key])return SC[key];const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.min(255,r*k|0);g=Math.min(255,g*k|0);b=Math.min(255,b*k|0);return SC[key]='#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+ return{M,cell,H,basePx,orePx}})();
+
+/* ---------- build pixel-art tile patterns ---------- */
+const VIS={1:['loam'],2:['granite'],3:['basalt'],4:['bed'],5:['copper','loam'],6:['copper','granite'],7:['iron','granite'],8:['iron','basalt'],9:['glow','basalt'],10:['roots','loam'],11:['coal','loam'],12:['coal','granite'],13:['humus'],14:['clay'],15:['gravel']};
+const VPAT={},TPW=150;
+function tileCanvas(key,host,dark){const c=cnv(TPW),q=c.getContext('2d'),im=q.createImageData(TPW,TPW),d=im.data,info=TA.M[key],ore=info.ore?key:null,hk=host||info.host||key;
+ for(let gy=0;gy<TPW;gy++)for(let gx=0;gx<TPW;gx++){const cx=gx/5|0,cy=gy/5|0;let col=ore?TA.orePx(ore,cx/3|0,cy/3|0,(cx%3)*5+gx%5,(cy%3)*5+gy%5,gx,gy):null;if(!col)col=TA.basePx(hk,gx,gy);
+  const n=parseInt(col.slice(1),16),o=(gy*TPW+gx)*4,f=dark||1;d[o]=(n>>16)*f;d[o+1]=(n>>8&255)*f;d[o+2]=(n&255)*f;d[o+3]=255}
+ q.putImageData(im,0,0);return c}
+function buildTiles(){for(const v in VIS){const [k,h]=VIS[v];VPAT[v]=ctx.createPattern(tileCanvas(k,h),'repeat')}for(const m of [1,2,3,4])PAT[m]=VPAT[m];
+ [['loam',0],['loam',1],['granite',2],['basalt',3]].forEach(([k,l])=>{WPAT[l]=ctx.createPattern(tileCanvas(k,null,.3),'repeat')})}
+
 for(const k of['cside','cdown','cup','pdig','guard','cguard'])KEYS[k]=SHV[k];KEYS.sside=SHV.sside;KEYS.sside2=SHV.sside2;KEYS.sdown=SHV.sdown;{const _kp=keyPose;keyPose=(m,t)=>SHV[m]?shovelPose(m,t):_kp(m,t)}
 KEYS.smelee={len:1.0,hit:.36,k:[[0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3}],[.26,{dr:0,ln:-.2,ha:-1.7,hd:16,pa:-2.1},'io'],[.36,{dr:6,ln:.36,ha:.55,hd:21,pa:.35},'in'],[.46,{dr:5,ln:.3,ha:.45,hd:20,pa:.2},'out'],[1.0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3},'io']]};
 const TW=40,TH=300,CS=3,CW=TW*CS,CH=TH*CS,FLOOR=20,TP=48,TS=512,UN=47;
@@ -1562,10 +1635,10 @@ const hsh=(x,y)=>((Math.imul(x,73856093)^Math.imul(y,19349663))>>>0);
 
 /* ---------- materials ---------- */
 const TY=[null,{hard:1,tier:1},{hard:2.2,tier:2},{hard:3.6,tier:3},{hard:1e9,tier:99},
- {hard:1.5,tier:1,host:1,ore:'cu'},{hard:2.6,tier:2,host:2,ore:'cu'},{hard:2.6,tier:2,host:2,ore:'fe'},{hard:3.9,tier:3,host:3,ore:'fe'},{hard:4.1,tier:3,host:3,ore:'gem'},{hard:1.2,tier:1,host:1,item:'stick'},{hard:1.8,tier:1,host:1,item:'coal'},{hard:2.6,tier:2,host:2,item:'coal'}];
+ {hard:1.5,tier:1,host:1,ore:'cu'},{hard:2.6,tier:2,host:2,ore:'cu'},{hard:2.6,tier:2,host:2,ore:'fe'},{hard:3.9,tier:3,host:3,ore:'fe'},{hard:4.1,tier:3,host:3,ore:'gem'},{hard:1.2,tier:1,host:1,item:'stick'},{hard:1.8,tier:1,host:1,item:'coal'},{hard:2.6,tier:2,host:2,item:'coal'},{hard:.8,tier:1,host:1,item:'fibre',per:2,bonus:['stick',.12]},{hard:1.3,tier:1,host:1},{hard:1.4,tier:1,host:1,item:'pebble',per:2}];
 const mat=t=>TY[t].host||t;
 const ORE={cu:['copper','#e08a3c'],fe:['iron','#d8d2cb'],gem:['gems','#3fe0cf']};
-const OREC={10:['#a07a4a','#d8b888','#4a3018'],11:['#1e1e24','#6a6a78','#08080a'],12:['#1e1e24','#6a6a78','#08080a'],5:['#e08a3c','#ffc58a','#6e3510'],6:['#e08a3c','#ffc58a','#6e3510'],7:['#c9c4be','#ffffff','#5a5550'],8:['#c9c4be','#ffffff','#5a5550'],9:['#3fe0cf','#c8fff8','#0f6e66']};
+const OREC={13:['#2a1b10','#5a7a2a','#120a06'],15:['#7a7a82','#9a9aa2','#44331f'],10:['#a07a4a','#d8b888','#4a3018'],11:['#1e1e24','#6a6a78','#08080a'],12:['#1e1e24','#6a6a78','#08080a'],5:['#e08a3c','#ffc58a','#6e3510'],6:['#e08a3c','#ffc58a','#6e3510'],7:['#c9c4be','#ffffff','#5a5550'],8:['#c9c4be','#ffffff','#5a5550'],9:['#3fe0cf','#c8fff8','#0f6e66']};
 const CHIP={1:['#7a4f30','#4a2e1c','#9a6a44'],2:['#8a8c94','#55575e','#a8aab2'],3:['#5a3448','#2e1a26','#7a4a62'],4:['#33363f','#1a1b20','#4a4d58']};
 const layer=y=>y<FLOOR?0:y<70?1:y<150?2:3;
 
@@ -1643,6 +1716,13 @@ function gen(){
     if(t===10){if((cx*2+cy+hsh(tx,ty))%4===0||hsh(cx,cy)%9===0)v=10}else if(t>=5){const ht=hsh(tx,ty),ox_=(ht%3)-1,oy_=((ht>>3)%3)-1,dx=cx-(tx*CS+1+ox_*.5),dy=cy-(ty*CS+1+oy_*.5),d=dx*dx+dy*dy+(hsh(cx,cy*3)%4)*.8;if(d<=1.6+(ht>>6)%4)v=t}
     else if(hsh(cx*5,cy)%97===0&&L===1)v=5}}
   map[cy*CW+cx]=v}
+ {const blob=(tx,ty,rad,nv,from)=>{const c0=Math.floor((tx-rad-1)*CS),c1=Math.ceil((tx+rad+1)*CS),r0=Math.floor((ty-rad-1)*CS),r1=Math.ceil((ty+rad+1)*CS),ph=r()*6;
+   for(let cy=Math.max(FLOOR*CS+2,r0);cy<Math.min((TH-3)*CS,r1);cy++)for(let cx=Math.max(CS,c0);cx<Math.min(CW-CS,c1);cx++){const i=cy*CW+cx;if(!from.includes(map[i]))continue;const dx=(cx+.5)/CS-tx,dy=((cy+.5)/CS-ty)*1.3,a=Math.atan2(dy,dx),rr=rad*(1+.28*Math.sin(a*3+ph)+.15*Math.sin(a*5+ph*2))+(hsh(cx,cy)%3-1)*.12;if(dx*dx+dy*dy<rr*rr)map[i]=nv}};
+  const nO=Math.round(16*TW/15),nC=Math.round(7*TW/15),nG=Math.round(6*TW/15);
+  for(let k=0;k<nO;k++){const ty=FLOOR+3+Math.pow(r(),1.8)*70;blob(2+r()*(TW-4),ty,1.4+r()*2.2,13,[1,10])}
+  blob(TW/2-8+r()*2,FLOOR+5+r()*3,2.2,13,[1,10]);blob(TW/2+7+r()*2,FLOOR+8+r()*3,1.8,13,[1,10]);
+  for(let k=0;k<nC;k++)blob(2+r()*(TW-4),FLOOR+4+r()*90,1.2+r()*2.4,14,[1]);
+  for(let k=0;k<nG;k++)blob(2+r()*(TW-4),FLOOR+4+r()*90,1+r()*1.8,15,[1]);}
  for(let pass=0;pass<8;pass++){let ch=0;for(let cy=FLOOR*CS;cy<(TH-2)*CS;cy++)for(let cx=CS;cx<CW-CS;cx++){const i=cy*CW+cx;if(map[i]&&map[i]!==4&&!supportedC(cx,cy)){map[i]=0;ch++}}if(!ch)break}
  buildStart();initSpiders();initAmbient();initAnchors();seen=new Uint8Array(TW*TH);bugs=[];for(const [x,y] of ends){if(y<40)continue;let by=y*CS+2;while(by<CH-6&&!solidC(x*CS+1,by+1))by++;if(!solidC(x*CS+1,by))bugs.push(mkBug(x+.05,(by+1)/CS-.56))}}
 
@@ -1728,7 +1808,7 @@ function check(cx,cy){if(cx<CS||cx>=CW-CS||cy<FLOOR*CS||cy>=(TH-2)*CS)return;con
 function around(cx,cy){check(cx,cy-1);check(cx-1,cy);check(cx+1,cy)}
 function breakCell(cx,cy,quiet){const i=cy*CW+cx,v=map[i];if(!v||v===4)return;if(!quiet)sfx('break',{m:mat(v),gap:70});map[i]=0;hp[i]=0;shakes.delete(i);crumble(cx,cy,v,quiet?2:4);
  const o=TY[v].ore;if(o&&!quiet){P.oreBits[o]++;if(P.oreBits[o]>=3){P.oreBits[o]=0;if(give(o,1,(cx-1)/CS,cy/CS))float((cx-1)/CS,cy/CS,'+1 '+(o==='gem'?'gem':ORE[o][0]),ORE[o][1]);hud()}}
- const it=TY[v].item;if(it&&!quiet){P[it+'Bits']=(P[it+'Bits']||0)+1;if(P[it+'Bits']>=3){P[it+'Bits']=0;if(give(it,1,(cx-1)/CS,cy/CS)){float((cx-1)/CS,cy/CS,'+1 '+it,'#d8b888');if(it==='stick'&&Math.random()<.7&&give('fibre',1))float((cx-1)/CS,cy/CS-.3,'+1 fibre','#a8b86a')}}}
+ const it=TY[v].item;if(it&&!quiet){const bn=TY[v].bonus;if(bn&&Math.random()<bn[1]&&give(bn[0],1,(cx-1)/CS,cy/CS))float((cx-1)/CS,cy/CS-.3,'+1 '+bn[0],'#d8b888');P[it+'Bits']=(P[it+'Bits']||0)+1;if(P[it+'Bits']>=(TY[v].per||3)){P[it+'Bits']=0;if(give(it,1,(cx-1)/CS,cy/CS)){float((cx-1)/CS,cy/CS,'+1 '+it,'#d8b888');if(it==='stick'&&Math.random()<.7&&give('fibre',1))float((cx-1)/CS,cy/CS-.3,'+1 fibre','#a8b86a')}}}
  if(mat(v)===2&&!quiet){P.pebBits++;if(P.pebBits>=7){P.pebBits=0;if(room({pebble:1}))inv.pebble++;hud()}}
  around(cx,cy)}
 function hurt(n){if(P.mode==='ko')return;sfx('hurt');P.hp-=n;hud();if(P.hp<=0){P.mode='ko';P.koT=0;P.vx=0;P.pin=null;if(P.state!=='stand'&&fitsAs('stand'))setDims('stand');shake=4}else{P.hurtT=.42;shake=Math.max(shake,2)}}
@@ -1979,20 +2059,20 @@ function draw(t,dt){
  ctx.imageSmoothingEnabled=true;ctx.fillStyle='#0d0806';ctx.fillRect(0,0,W,H);
  if(cY<0){const gr=ctx.createLinearGradient(0,0,0,-cY);gr.addColorStop(0,'#2f4f78');gr.addColorStop(1,'#a9c6d8');ctx.fillStyle=gr;ctx.fillRect(0,0,W,-cY)}
  if(!ready)return;
- for(const p of Object.values(PAT))p.setTransform(new DOMMatrix([k,0,0,k,-cX,-cY]));
+ {const ka=T/(CS*5);for(const p of Object.values(VPAT))p.setTransform(new DOMMatrix([ka,0,0,ka,-cX,-cY]))}
  if(cX<0){ctx.fillStyle=PAT[4];ctx.fillRect(0,Math.max(0,-cY),-cX,H);ctx.fillRect(TW*T-cX,Math.max(0,-cY),W-(TW*T-cX),H)}
- for(const p of Object.values(WPAT))p.setTransform(new DOMMatrix([k*1.3,0,0,k*1.3,-cX+77,-cY+31]));
+ for(const p of Object.values(WPAT))p.setTransform(new DOMMatrix([T/(CS*5)*1.3,0,0,T/(CS*5)*1.3,-cX*.92+77,-cY*.92+31]));
  const x0=Math.max(0,Math.floor(cX/c)),x1=Math.min(CW-1,Math.floor((cX+W)/c)),y0=Math.max(0,Math.floor(cY/c)),y1=Math.min(CH-1,Math.floor((cY+H)/c));
  const gems=[],shrooms=[],R=Math.round,S=(cx,cy)=>solidC(cx,cy);
- for(const pass of [0,1]){if(pass===1)drawBackdrop(cX,cY,t);
+ ctx.imageSmoothingEnabled=false;for(const pass of [0,1]){if(pass===1){ctx.imageSmoothingEnabled=true;drawBackdrop(cX,cY,t);ctx.imageSmoothingEnabled=false}
  for(let cy=y0;cy<=y1;cy++){const py=R(cy*c-cY),ph=R((cy+1)*c-cY)-py,L=layer(cy/CS|0);
   for(let cx=x0;cx<=x1;cx++){const px=R(cx*c-cX),pw=R((cx+1)*c-cX)-px,i=cy*CW+cx,v=map[i];if(pass===0?v:!v)continue;
    if(!v){ctx.fillStyle=WPAT[L];ctx.fillRect(px,py,pw,ph);let n=0;if(S(cx,cy-1))n+=2;if(S(cx-1,cy))n++;if(S(cx+1,cy))n++;if(S(cx,cy+1))n++;if(S(cx-1,cy-1))n+=.5;if(S(cx+1,cy-1))n+=.5;if(n){ctx.fillStyle=`rgba(0,0,0,${Math.min(.55,n*.09)})`;ctx.fillRect(px,py,pw,ph)}
     if(isShroom(cx,cy)){const col=L===2?['#6ff0ff','#2a8fa8']:['#d58bff','#7a3aa8'];ctx.fillStyle='#d8d0c0';ctx.fillRect(px+pw*.45,py+ph*.35,pw*.12,ph*.65);ctx.fillStyle=col[1];ctx.beginPath();ctx.ellipse(px+pw*.5,py+ph*.38,pw*.36,ph*.22,0,PI,0);ctx.fill();ctx.fillStyle=col[0];ctx.fillRect(px+pw*.3,py+ph*.2,pw*.4,ph*.08);shrooms.push([px+pw/2,py+ph/2,col[0]])}
     continue}
    let jx=0,jy=0;if(shakes.has(i)){jx=(Math.random()-.5)*c*.3;jy=(Math.random()-.5)*c*.2}
-   ctx.fillStyle=PAT[mat(v)];ctx.fillRect(px+jx,py+jy,pw,ph);
-   if(OREC[v]){const o=OREC[v],h=hsh(cx,cy),on=(a,b)=>map[(cy+b)*CW+cx+a]===v;ctx.globalAlpha=.88;ctx.fillStyle=o[0];ctx.fillRect(px,py,pw,ph);ctx.globalAlpha=1;
+   ctx.fillStyle=VPAT[v]||PAT[mat(v)];ctx.fillRect(px+jx,py+jy,pw,ph);if(v===9)gems.push([px+pw/2,py+ph/2]);
+   if(OREC[v]&&!VPAT[v]){const o=OREC[v],h=hsh(cx,cy),on=(a,b)=>map[(cy+b)*CW+cx+a]===v;ctx.globalAlpha=.88;ctx.fillStyle=o[0];ctx.fillRect(px,py,pw,ph);ctx.globalAlpha=1;
     ctx.fillStyle=o[2];if(!on(0,1))ctx.fillRect(px,py+ph*.75,pw,ph*.25);if(!on(1,0))ctx.fillRect(px+pw*.78,py,pw*.22,ph);
     ctx.fillStyle=o[1];if(!on(0,-1))ctx.fillRect(px+pw*.1,py,pw*.8,ph*.2);if(h%3===0)ctx.fillRect(px+pw*.3,py+ph*.35,pw*.22,ph*.18);if(v===9)gems.push([px+pw/2,py+ph/2])}
    if(hp[i]>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(.55,hp[i]/TY[v].hard*.6)})`;ctx.fillRect(px,py,pw,ph)}
@@ -2000,6 +2080,7 @@ function draw(t,dt){
    if(!S(cx,cy+1)){ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(px,py+ph-Math.max(1,ph*.2),pw,Math.max(1,ph*.2))}
    if(!S(cx-1,cy)){ctx.fillStyle='rgba(255,236,210,.07)';ctx.fillRect(px,py,Math.max(1,pw*.14),ph)}
    if(!S(cx+1,cy)){ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(px+pw-Math.max(1,pw*.14),py,Math.max(1,pw*.14),ph)}}}}
+ ctx.imageSmoothingEnabled=true;
  // piles of crumbs
  const sz=Math.max(1.5,c*.2);for(const s of specks){if(s.gone)continue;const px=s.x*T-cX,py=s.y*T-cY;if(px<-4||px>W+4||py<-4||py>H+4)continue;ctx.fillStyle=s.c;ctx.fillRect(px-sz/2,py-sz*.2,sz,sz)}
  drawStart(cX,cY,t);drawAnchors(cX,cY);drawLoot(cX,cY,t);drawWormHints(cX,cY,t);
@@ -2063,7 +2144,7 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused&&ready){if(hitStop>0)hitStop-=dt;else update(dt*TSC)}draw(now/1000,dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 window.__g={P,inv,SP,ev(c){return eval(c)},note(id){addNote(id)},bag(a,b){openBag(a,b)},get worms(){return worms},get spiders(){return spiders},get webs(){return webs},items:()=>items,tool:k=>{if(!owned.includes(k))owned.push(k);setEquip(k)},anch:()=>anchors.filter(a=>a.y<20),amb:()=>({ambT,bgBats,bgEyes,bgSpid,nh:bgHoles.length}),aud:()=>AC?[AC.state,mus.bar,+dangerT.toFixed(2)]:null,fb:(x,y)=>floorBelow(x,y),sT:(x,y)=>solidT(x,y),vib:(x,y)=>vibrate(x,y),get map(){return map},CW,get ropes(){return ropes},get specks(){return specks},chk:(x,y)=>check(x,y)};
-setTimeout(()=>{buildAll();gen();spawnCamp(true);hud();ready=true;const b=$('startBtn');b.disabled=false;b.textContent='Start digging'},40);
+setTimeout(()=>{buildAll();buildTiles();gen();spawnCamp(true);hud();ready=true;const b=$('startBtn');b.disabled=false;b.textContent='Start digging'},40);
 }
 
 </script>
