@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 5:57 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 6:44 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1465,7 +1465,7 @@ function drawAnchors(cX,cY){{const it=items.find(q=>q.k==='whip');if(it&&!it.tak
 // --- whip attack ---
 const WL=2.6,WLU=4.2;
 function whipAimCalc(ix,iy,mag){let a,low=0;if(mag>.3){a=Math.round(Math.atan2(iy,ix)/(PI/4))*(PI/4);if((P.ground||P.state==='crouch')&&Math.sin(a)>.1){const sx=Math.cos(a);a=Math.abs(sx)>.1?(sx>0?0:PI):(P.face>0?0:PI);low=1}}else a=P.face>0?0:PI;if(P.state==='crouch'&&Math.abs(Math.sin(a))<.1)low=1;return{a,low}}
-function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;const W=whipAimCalc(ix,iy,mag),a=W.a;P.whipLow=W.low;
+function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;let W=whipAimCalc(ix,iy,mag);const tc=TGT&&tgtCheck();if(tc&&!tc.far)W={a:tc.a,low:0};const a=W.a;P.whipLow=W.low;
  if(Math.abs(Math.cos(a))>.1)P.face=Math.cos(a)>0?1:-1;P.whipA=a;P.whipT=.001;P.whipHit=0;sfx('whoosh')}
 function whipOrigin(low){if(low===undefined)low=P.whipLow;return low?[P.x+P.w/2+P.face*.15,P.y+P.h-.32]:[P.x+P.w/2+P.face*.12,P.y+(P.state==='crouch'?.35:.42)]}
 function whipResolve(){const [ox,oy]=whipOrigin(),dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;
@@ -1496,6 +1496,7 @@ function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}
  const nth=s.th+s.om*dt,hx=s.a.x+s.L*Math.sin(nth),hy=s.a.y+s.L*Math.cos(nth),nx=hx-P.w/2,ny=hy-.12;
  if(canFit(nx,ny,P.w,P.h)){P.x=nx;P.y=ny;s.th=nth}else if(canFit(nx,ny-.12,P.w,P.h)&&Math.abs(nth)<.6){s.L=Math.max(1,s.L-.12);P.x=nx;P.y=ny-.12;s.th=nth}else{s.om*=-.35}
  if(Math.abs(s.om)>.3)P.face=s.om>0?1:-1;P.topY=P.y;
+ if(iy<-.4||Math.abs(ix)>.3){const f=Math.abs(ix)>.3?Math.sign(ix):P.face;const pf=P.face,pg=P.ground,pv=P.vy;P.face=f;P.ground=false;P.vy=0;if(tryLedge(f)){P.sw=null;return}P.face=pf;P.ground=pg;P.vy=pv}
  if(jump){const v=s.om*s.L;P.mode='normal';P.vx=v*Math.cos(s.th);P.vy=-v*Math.sin(s.th)-3.2;P.jumped=1;P.ground=false;P.sw=null;P.flop=0}}
 // --- poses ---
 function whipPose(t,a){const P2=base(),lx=Math.abs(Math.cos(a)),ly=Math.sin(a),sh=[0,-50];let hf;
@@ -1648,6 +1649,56 @@ setTimeout(()=>{const s=document.getElementById('startBtn');if(!s)return;const b
  b.onclick=()=>{if(!ready)return;document.getElementById('intro').hidden=true;kidSetup();paused=false;say('Free dig! No monsters, and your torch never goes out.',true,true)};
  s.insertAdjacentElement('afterend',b);const sb=s.onclick;s.onclick=e=>{KID=false;sb&&sb(e)}},0);
 if(/[?&]kid\b/.test(location.search)){const iv=setInterval(()=>{const b=document.getElementById('kidBtn');if(ready&&b){clearInterval(iv);b.click()}},150)}
+
+/* ---------- tap to target, rope/ladder placing ---------- */
+let CAM=[0,0],TGT=null,PLACE=null;
+function scr2w(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left+CAM[0])/T,(e.clientY-r.top+CAM[1])/T]}
+function tileSolid(bx,by){for(let j=0;j<CS;j++)for(let i=0;i<CS;i++){const cx=bx*CS+i,cy=by*CS+j;if(cx>=0&&cx<CW&&cy>=0&&cy<CH&&map[cy*CW+cx])return[(cx+.5)/CS,(cy+.5)/CS]}return null}
+function selectAt(x,y){const bx=Math.floor(x),by=Math.floor(y);if(TGT&&TGT.bx===bx&&TGT.by===by){TGT=null;return}
+ const cx=Math.floor(x*CS),cy=Math.floor(y*CS);let p=solidC(cx,cy)?[x,y]:null;if(!p){let best=null,bd=9;for(let j=0;j<CS;j++)for(let i=0;i<CS;i++){const qx=bx*CS+i,qy=by*CS+j;if(!solidC(qx,qy))continue;const d=Math.hypot((qx+.5)/CS-x,(qy+.5)/CS-y);if(d<bd){bd=d;best=[(qx+.5)/CS,(qy+.5)/CS]}}p=best}
+ if(!p){TGT=null;return}TGT={bx,by,x:p[0],y:p[1]};sfx('tick')}
+function tgtCheck(){if(!TGT)return null;if(!map[Math.floor(TGT.y*CS)*CW+Math.floor(TGT.x*CS)]){const p=tileSolid(TGT.bx,TGT.by);if(!p){TGT=null;return null}TGT.x=p[0];TGT.y=p[1]}
+ const [ox,oy]=whipOrigin(0),dx=TGT.x-ox,dy=TGT.y-oy,d=Math.hypot(dx,dy);if(d>10){TGT=null;return null}const ux=dx/d,uy=dy/d,up=uy<-.3,reach=up?WLU:WL;
+ let hit=null;for(let s=.3;s<=Math.min(d+.3,reach);s+=.06)if(solidT(ox+ux*s,oy+uy*s)){hit=s;break}
+ const inTile=hit!=null&&Math.floor(ox+ux*hit)===TGT.bx&&Math.floor(oy+uy*hit)===TGT.by;const ok=inTile||(hit!=null&&Math.abs(hit-d)<.35);
+ return{ok,up,grab:ok&&up&&oy+uy*hit<P.y+.1&&hookable(ox+ux*(hit+.05),oy+uy*(hit+.05)),a:Math.atan2(uy,ux),far:d>reach}}
+function drawTarget(t,cX,cY){if(!TGT)return;const c=tgtCheck();if(!TGT)return;const X=Math.round(TGT.bx*T-cX)+.5,Y=Math.round(TGT.by*T-cY)+.5,s=Math.round(T)-1,pu=.6+.3*Math.sin(t*6);
+ const col=c&&c.ok?(c.up?(c.grab?'140,230,255':'230,110,90'):'255,226,160'):'230,110,90';ctx.save();ctx.fillStyle=`rgba(${col},.12)`;ctx.fillRect(X,Y,s,s);ctx.strokeStyle=`rgba(${col},${pu})`;ctx.lineWidth=Math.max(2,T*.05);ctx.strokeRect(X,Y,s,s);
+ const L=T*.22;ctx.lineWidth=Math.max(2.5,T*.07);ctx.beginPath();for(const [a,b,dx,dy] of [[X,Y,1,1],[X+s,Y,-1,1],[X,Y+s,1,-1],[X+s,Y+s,-1,-1]]){ctx.moveTo(a,b+dy*L);ctx.lineTo(a,b);ctx.lineTo(a+dx*L,b)}ctx.stroke();ctx.restore()}
+/* placing */
+function placeOpts(kind){const o=[],cxP=P.x+P.w/2,g=P.y+P.h,MAXD=kind==='rope'?14:9;
+ if(kind==='rope'){const ccx=Math.floor(cxP*CS);let cy=Math.floor(P.y*CS)-1,top=null;for(let i=0;i<36&&cy>=0;i++,cy--)if(solidC(ccx,cy)){top=(cy+1)/CS;break}
+  if(top!=null&&top<P.y-.3){let by=Math.ceil(top*CS);while(by<top*CS+42&&!solidC(ccx,by))by++;o.push({t:'up',x:(ccx+.5)/CS,top,bot:by/CS})}}
+ else{const ccx=Math.floor(cxP*CS);let cy=Math.floor(g*CS)-1,n=0;while(n<27&&cy>=0&&!solidC(ccx,cy)){cy--;n++}if(n>=6)o.push({t:'up',x:(ccx+.5)/CS,top:(cy+1)/CS,bot:g})}
+ if(P.ground)for(const dir of [-1,1]){const gy=Math.round(g*CS);for(let k=1;k<=Math.round(2.6*CS);k++){const cx=Math.floor(cxP*CS)+dir*k;if(cx<1||cx>=CW-1)break;
+  if(solidC(cx,gy-1))break;if(solidC(cx,gy))continue;const edge=dir>0?cx/CS:(cx+1)/CS,x=edge+dir*.3,top=gy/CS;
+  if(!canFit(x-P.w/2,top+.15,P.w,P.h)){break}let d=0;const qx=Math.floor(x*CS);while(d<MAXD*CS&&!solidC(qx,gy+d))d++;if(d<2*CS)break;
+  o.push({t:'down',x,top,bot:(gy+d)/CS,dir,stake:1});break}}
+ return o}
+function startPlace(kind){if(P.mode!=='normal')return;if(PLACE&&PLACE.kind===kind){PLACE=null;say('Cancelled',false,true);return}
+ if(kind==='rope'&&inv.rope<=0)return say('Out of rope.');if(kind==='ladder'&&inv.ladder<=0)return say('Out of ladders.');
+ PLACE={kind};const o=placeOpts(kind);if(!o.length){PLACE=null;return say(kind==='rope'?'Nowhere to hang a rope here. Stand under a ceiling or beside a drop.':'No room for a ladder here.')}
+ say('Tap a glowing spot to place the '+kind+'. Tap the button again to cancel.',false,true)}
+function placeAt(x,y){const o=placeOpts(PLACE.kind);let best=null,bd=1.3;for(const q of o){const yy=Math.max(q.top,Math.min(q.bot,y)),d=Math.hypot(q.x-x,yy-y);if(d<bd){bd=d;best=q}}
+ const kind=PLACE.kind;PLACE=null;if(!best){say('Cancelled',false,true);return}
+ if(kind==='rope'){if(best.t==='up'){inv.rope--;hud();P.mode='throw';P.throwT=0;P.vx=0;P.pendingRope={x:best.x,top:best.top,bot:best.bot}}else{inv.rope--;ropes.push({x:best.x,top:best.top,bot:best.bot,stake:best.dir});sfx('crack');dustAt(best.x,best.top,5);hud();say('Rope staked. Push down at the edge to climb down.',false,true)}}
+ else{if(ladders.some(l=>Math.abs(l.x-best.x)<.3&&best.top<l.bot&&best.bot>l.top))return say('There is already a ladder here');inv.ladder--;ladders.push({x:best.x,top:best.top,bot:best.bot,stake:best.t==='down'?best.dir:0});dustAt(best.x,best.t==='down'?best.top:best.bot,5);sfx('land');hud()}}
+function drawPlace(t,cX,cY){if(!PLACE)return;const o=placeOpts(PLACE.kind),pu=.45+.3*Math.sin(t*6);ctx.save();
+ for(const q of o){const x=q.x*T-cX,y0=q.top*T-cY,y1=q.bot*T-cY;ctx.strokeStyle=`rgba(140,230,255,${pu})`;ctx.setLineDash([T*.12,T*.1]);ctx.lineWidth=Math.max(2,T*.06);
+  if(PLACE.kind==='ladder'){const hw=T*.3;ctx.beginPath();ctx.moveTo(x-hw,y0);ctx.lineTo(x-hw,y1);ctx.moveTo(x+hw,y0);ctx.lineTo(x+hw,y1);ctx.stroke()}else{ctx.beginPath();ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke()}
+  ctx.setLineDash([]);ctx.fillStyle=`rgba(140,230,255,${pu*.5})`;ctx.beginPath();ctx.arc(x,q.t==='down'?y0:(PLACE.kind==='ladder'?y1:y0),T*.28,0,7);ctx.fill()}
+ ctx.restore()}
+function drawStakes(cX,cY){for(const o of ropes.concat(ladders)){if(!o.stake)continue;const x=(o.x-o.stake*.45)*T-cX,y=o.top*T-cY;ctx.fillStyle='#140c06';ctx.fillRect(x-T*.07,y-T*.3,T*.14,T*.36);ctx.fillStyle='#8a5a30';ctx.fillRect(x-T*.045,y-T*.28,T*.09,T*.3);ctx.strokeStyle='#c8a46a';ctx.lineWidth=Math.max(1.5,T*.04);ctx.beginPath();ctx.moveTo(x,y-T*.18);ctx.lineTo(o.x*T-cX,y+T*.02);ctx.stroke()}}
+function placeTick(ix,iy){if(PLACE&&(P.mode!=='normal'))PLACE=null;
+ // step onto a staked rope/ladder from the edge
+ if(P.mode==='normal'&&P.ground&&iy>.6){const cx=P.x+P.w/2,g=P.y+P.h;const R=ropes.concat(ladders).find(o=>o.stake&&Math.abs(o.x-cx)<.8&&Math.abs(o.top-g)<.3);
+  if(R&&canFit(R.x-P.w/2,R.top+.15,P.w,P.h)){P.x=R.x-P.w/2;P.y=R.top+.15;P.vx=P.vy=0;if(ropes.includes(R)){P.rope=R;P.mode='rope'}else{P.lad=R;P.mode='ladder'}P.climbD=0}}
+ // climb off the top of a staked rope/ladder
+ if((P.mode==='rope'||P.mode==='ladder')&&iy<-.4){const R=P.mode==='rope'?P.rope:P.lad;if(R&&R.stake&&P.y<R.top+.12){for(const d of [-R.stake,R.stake]){const nx=R.x-P.w/2+d*.6;if(canFit(nx,R.top-P.h-.01,P.w,P.h)){P.x=nx;P.y=R.top-P.h-.01;P.mode='normal';P.rope=P.lad=null;P.vy=0;break}}}}}
+cv.addEventListener('pointerdown',e=>{if(paused||!ready)return;const [x,y]=scr2w(e);if(PLACE){placeAt(x,y);return}selectAt(x,y)});
+{let t0=0,p0=null;const pad=document.getElementById('pad');
+ pad.addEventListener('pointerdown',e=>{t0=performance.now();p0=[e.clientX,e.clientY]},true);
+ pad.addEventListener('pointerup',e=>{if(!p0)return;const dt=performance.now()-t0,dm=Math.hypot(e.clientX-p0[0],e.clientY-p0[1]);p0=null;if(dt<260&&dm<12&&!paused&&ready){const [x,y]=scr2w(e);if(PLACE)placeAt(x,y);else selectAt(x,y)}},true)}
 
 for(const k of['cside','cdown','cup','pdig','guard','cguard'])KEYS[k]=SHV[k];KEYS.sside=SHV.sside;KEYS.sside2=SHV.sside2;KEYS.sdown=SHV.sdown;{const _kp=keyPose;keyPose=(m,t)=>SHV[m]?shovelPose(m,t):_kp(m,t)}
 KEYS.smelee={len:1.0,hit:.36,k:[[0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3}],[.26,{dr:0,ln:-.2,ha:-1.7,hd:16,pa:-2.1},'io'],[.36,{dr:6,ln:.36,ha:.55,hd:21,pa:.35},'in'],[.46,{dr:5,ln:.3,ha:.45,hd:20,pa:.2},'out'],[1.0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3},'io']]};
@@ -1884,13 +1935,13 @@ function ropeAt(){const cx=P.x+P.w/2;return ropes.find(o=>Math.abs(o.x-cx)<.45&&
 function ladAt(){const cx=P.x+P.w/2;return ladders.find(o=>Math.abs(o.x-cx)<.45&&P.y+P.h>o.top+.05&&P.y<o.bot)}
 function throwRope(){
  if(P.mode!=='normal'||P.state!=='stand'||!P.ground)return say('Stand still on solid ground to throw a rope');
- if(inv.rope<=0)return say('No ropes left. Buy more at camp.');
+ if(inv.rope<=0)return say('Out of rope.');
  const ccx=Math.floor((P.x+P.w/2)*CS);let cy=Math.floor(P.y*CS)-1,top=null;for(let i=0;i<36&&cy>=0;i++,cy--)if(solidC(ccx,cy)){top=(cy+1)/CS;break}
  if(top===null)return say('Nothing up there to hook onto');if(top>P.y-.3)return say('Not enough room above you');
  let by=Math.ceil(top*CS);while(by<top*CS+42&&!solidC(ccx,by))by++;
  inv.rope--;hud();P.mode='throw';P.throwT=0;P.vx=0;P.pendingRope={x:(ccx+.5)/CS,top,bot:by/CS}}
 function placeLadder(){
- if(P.mode!=='normal'||P.state!=='stand')return;if(inv.ladder<=0)return say('No ladders left. Buy more at camp.');if(ladAt())return say('There is already a ladder here');
+ if(P.mode!=='normal'||P.state!=='stand')return;if(inv.ladder<=0)return say('Out of ladders.');if(ladAt())return say('There is already a ladder here');
  const ccx=Math.floor((P.x+P.w/2)*CS),bot=P.y+P.h;let cy=Math.floor(bot*CS)-1,n=0;while(n<27&&cy>=0&&!solidC(ccx,cy)){cy--;n++}
  if(n<6)return say('No room for a ladder here');
  ladders.push({x:(ccx+.5)/CS,top:(cy+1)/CS,bot});inv.ladder--;hud();dustAt(P.x+P.w/2,bot,5)}
@@ -1917,7 +1968,7 @@ function update(dt){if(KID)kidTick();
  if(I.eat){I.eat=false;if(P.hp>=P.max)say('You feel fine. Save it for later.');else if(inv.cmeat>0){inv.cmeat--;sfx('eat');P.hp=Math.min(P.max,P.hp+2);float(P.x,P.y-.2,'+2 hearts','#ff8a7a');say('Cooked worm. Chewy, but it fills you up.');hud()}else if(inv.mush>0){inv.mush--;sfx('eat');P.hp=Math.min(P.max,P.hp+1);float(P.x,P.y-.2,'+1 heart','#ff8a7a');hud()}else if(inv.rmeat>0)say("Raw worm meat... you'd better cook it at a fire first.");else say('Nothing to eat. Glowing mushrooms grow in the dark, and worms are... food.')}
  if(Math.random()<dt*6){const sb=$('scavBtn'),st=scavTarget();sb.classList.toggle('glow',!!st);const lb=!st||st.k==='look'?'Look':st.k==='fire'?(SP.fireLit?'Cook':'Light fire'):'Grab';setLbl('scavBtn',lb,!st||st.k==='look'?'eye':st.k==='fire'?'flame':'hand-grab')}
  watTick(dt);P.inv-=dt;P.hurtT-=dt;P.blockT=Math.max(0,(P.blockT||0)-dt);if(P.mode!=='normal')P.blocking=false;P.landT-=dt;P.idleT+=dt;P.load=Math.max(0,P.load-dt*2.5);
- P.aimX=ix;P.aimY=iy;P.aimMag=mag;P.oct=mag>.5?((Math.round(Math.atan2(iy,ix)/(PI/4))%8)+8)%8:-1;
+ placeTick(ix,iy);P.aimX=ix;P.aimY=iy;P.aimMag=mag;P.oct=mag>.5?((Math.round(Math.atan2(iy,ix)/(PI/4))%8)+8)%8:-1;
  P.digging=false;
  const grav=()=>{P.vy=Math.min(20,P.vy+30*dt);moveY(P,P.vy*dt)};
  if(P.mode==='ko'){P.koT+=dt;P.vx*=.9;grav();if(P.koT>2.5){spawnCamp();P.hp=P.max;hud();say('You blacked out... and woke up back at camp. Your ore is safe.',true)}}
@@ -1938,7 +1989,7 @@ function update(dt){if(KID)kidTick();
    if(nxt==='crouch'){setDims('crouch');hud()}
    else if(nxt==='prone'){if(!P.ground)say('Land first');else if(fitsAs('prone')){P.mode='trans';P.transT=.3;P.trans={clip:'proneIn',to:'prone'};P.vx=0}else say('Not enough room to lie down')}
    else{if(fitsAs('stand')){P.mode='trans';P.transT=0;P.trans={clip:'proneOut',to:'stand'};P.vx=0;setDims('stand')}else say('No room to stand up here')}}
-  if(rp)throwRope();if(lp)placeLadder();
+  if(rp)startPlace('rope');if(lp)startPlace('ladder');
   if(P.mode==='normal'){
    const prone=P.state==='prone',crouch=P.state==='crouch',lock=ACT_LOCK()||P.swingT>0&&P.swingT<.45;
    if(iy<-.6&&!prone&&!crouch&&ladAt()){P.lad=ladAt();P.mode='ladder';P.climbD=0;P.vx=P.vy=0}
@@ -2078,7 +2129,7 @@ function drawMinerAt(Q,cX,cY,dt){
 function light(x,y,r,s=1){const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(.5,`rgba(0,0,0,${s*.82})`);gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(x-r,y-r,r*2,r*2)}
 function draw(t,dt){
  const wpx=TW*T;let cX=wpx<W?(wpx-W)/2:Math.max(0,Math.min(wpx-W,(P.x+P.w/2)*T-W/2)),cY=Math.min(TH*T-H,(P.y+P.h/2+(P.camLook||0))*T-H*.45);
- cX+=(Math.random()-.5)*shake*T*.05;cY+=(Math.random()-.5)*shake*T*.05;const k=T/TP,c=T/CS;
+ cX+=(Math.random()-.5)*shake*T*.05;cY+=(Math.random()-.5)*shake*T*.05;CAM=[cX,cY];const k=T/TP,c=T/CS;
  ctx.imageSmoothingEnabled=true;ctx.fillStyle='#0d0806';ctx.fillRect(0,0,W,H);
  if(cY<0){const gr=ctx.createLinearGradient(0,0,0,-cY);gr.addColorStop(0,'#2f4f78');gr.addColorStop(1,'#a9c6d8');ctx.fillStyle=gr;ctx.fillRect(0,0,W,-cY)}
  if(!ready)return;
@@ -2111,6 +2162,7 @@ function draw(t,dt){
  for(const o of ladders){const x=o.x*T-cX,y0l=o.top*T-cY,y1l=o.bot*T-cY,hw=T*.3;ctx.strokeStyle='#3e2814';ctx.lineWidth=Math.max(2,T*.08);ctx.beginPath();ctx.moveTo(x-hw,y0l);ctx.lineTo(x-hw,y1l);ctx.moveTo(x+hw,y0l);ctx.lineTo(x+hw,y1l);ctx.stroke();
   ctx.strokeStyle='#8a5a30';ctx.lineWidth=Math.max(2,T*.06);ctx.beginPath();for(let y=y1l-T*.12;y>y0l;y-=T*.255){ctx.moveTo(x-hw,y);ctx.lineTo(x+hw,y)}ctx.stroke()}
  for(const o of ropes){const x=o.x*T-cX,y0r=o.top*T-cY,y1r=o.bot*T-cY;ctx.strokeStyle='#1a120a';ctx.lineWidth=Math.max(3,T*.09);ctx.beginPath();ctx.moveTo(x,y0r);ctx.lineTo(x,y1r);ctx.stroke();ctx.strokeStyle='#c8a46a';ctx.lineWidth=Math.max(1.5,T*.05);ctx.stroke();
+ drawStakes(cX,cY);
   ctx.strokeStyle='#c3c8d0';ctx.beginPath();ctx.moveTo(x,y0r);ctx.lineTo(x,y0r+T*.15);ctx.arc(x-T*.08,y0r+T*.02,T*.08,PI/2,PI);ctx.moveTo(x,y0r+T*.15);ctx.arc(x+T*.08,y0r+T*.02,T*.08,PI/2,0,true);ctx.stroke()}
  for(const f of falling){ctx.fillStyle=PAT[mat(f.t)];ctx.fillRect(R(f.cx*c-cX),R(f.y*c-cY),Math.ceil(c),Math.ceil(c))}
  for(const b of bugs)if(Math.abs(b.y-P.y)<24)drawBug(b,cX,cY);
@@ -2145,7 +2197,7 @@ function draw(t,dt){
  const s=T/32;ctx.fillStyle='#ff4a3a';for(const b of bugs)if(Math.abs(b.y-P.y)<24){const ex=(b.x+b.w/2)*T-cX+b.dir*14*s,ey=(b.y+b.h)*T-cY-7.5*s;ctx.fillRect(ex-1.2*s,ey,2*s,2*s)}
  ctx.font=`600 ${Math.round(T*.4)}px 'Pixelify Sans',system-ui,sans-serif`;ctx.textAlign='left';
  for(const f of floats){ctx.globalAlpha=Math.min(1,f.l*2);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x*T-cX,f.y*T-cY)}ctx.globalAlpha=1;
- drawWhipAim(t,cX,cY);if(P.hasTools&&P.mode==='normal'&&!P.whipT){const A=digAim();if(A){const c=T/CS,set=new Set(),x0=Math.floor((A.p[0]-A.rx)*CS),x1=Math.floor((A.p[0]+A.rx)*CS),y0=Math.floor((A.p[1]-A.ry)*CS),y1=Math.floor((A.p[1]+A.ry)*CS);
+ drawTarget(t,cX,cY);drawPlace(t,cX,cY);if(!TGT)drawWhipAim(t,cX,cY);if(P.hasTools&&P.mode==='normal'&&!P.whipT){const A=digAim();if(A){const c=T/CS,set=new Set(),x0=Math.floor((A.p[0]-A.rx)*CS),x1=Math.floor((A.p[0]+A.rx)*CS),y0=Math.floor((A.p[1]-A.ry)*CS),y1=Math.floor((A.p[1]+A.ry)*CS);
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){if(cx<0||cx>=CW||cy<0||cy>=CH)continue;const v=map[cy*CW+cx];if(!v||v===4)continue;if(Math.hypot(((cx+.5)/CS-A.p[0])/A.rx,((cy+.5)/CS-A.p[1])/A.ry)>1)continue;set.add(cy*CW+cx)}
   if(set.size){const pu=.55+.25*Math.sin(t*5),R=Math.round;ctx.fillStyle=`rgba(255,240,200,${P.digging?.16:.08})`;ctx.beginPath();for(const k of set){const cx=k%CW,cy=k/CW|0;ctx.rect(R(cx*c-cX),R(cy*c-cY),R((cx+1)*c-cX)-R(cx*c-cX),R((cy+1)*c-cY)-R(cy*c-cY))}ctx.fill();
    ctx.strokeStyle=`rgba(255,240,200,${P.digging?.95:pu})`;ctx.lineWidth=Math.max(1.5,T*.035);ctx.lineCap='square';ctx.beginPath();
