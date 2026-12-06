@@ -106,7 +106,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 3:56 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 4:08 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1441,7 +1441,7 @@ function drawAnchors(cX,cY){{const it=items.find(q=>q.k==='whip');if(it&&!it.tak
   ctx.strokeStyle='#2a1a0e';ctx.lineWidth=Math.max(2,T*.09);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-T*.18,y-T*.14);ctx.quadraticCurveTo(x-T*.05,y+T*.05,x,y);ctx.quadraticCurveTo(x+T*.06,y-T*.05,x+T*.15,y-T*.14);ctx.stroke();
   ctx.strokeStyle='#6a4a2a';ctx.lineWidth=Math.max(1.5,T*.05);ctx.beginPath();ctx.arc(x,y+T*.08,T*.09,0,7);ctx.stroke()}}
 // --- whip attack ---
-const WL=2.6;
+const WL=2.6,WLU=4.2;
 function whipAimCalc(ix,iy,mag){let a,low=0;if(mag>.3){a=Math.round(Math.atan2(iy,ix)/(PI/4))*(PI/4);if((P.ground||P.state==='crouch')&&Math.sin(a)>.1){const sx=Math.cos(a);a=Math.abs(sx)>.1?(sx>0?0:PI):(P.face>0?0:PI);low=1}}else a=P.face>0?0:PI;if(P.state==='crouch'&&Math.abs(Math.sin(a))<.1)low=1;return{a,low}}
 function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;const W=whipAimCalc(ix,iy,mag),a=W.a;P.whipLow=W.low;
  if(Math.abs(Math.cos(a))>.1)P.face=Math.cos(a)>0?1:-1;P.whipA=a;P.whipT=.001;P.whipHit=0;sfx('whoosh')}
@@ -1450,7 +1450,8 @@ function whipResolve(){const [ox,oy]=whipOrigin(),dx=Math.cos(P.whipA),dy=Math.s
  for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;for(let i=0;i<5;i++)parts.push({k:0,x:ox+dx*s,y:oy+dy*s,vx:-dx*2+(Math.random()-.5)*2,vy:-dy*2-Math.random()*2,c:'#ffe7a0',l:.25,r:0,s:.02});break}
  P.whipLen=len;const tx=ox+dx*len,ty=oy+dy*len;sfx('crack');P.crackFx=.09;parts.push({k:1,x:tx,y:ty,vx:0,vy:-.2,s:.18,l:.4});for(let i=0;i<7;i++)parts.push({k:0,x:tx,y:ty,vx:(Math.random()-.5)*4+dx*2,vy:(Math.random()-.5)*4+dy*2,c:i%2?'#fff4d0':'#ffd27a',l:.18,r:0,s:.02});if(P.whipLow)for(let i=0;i<5;i++)parts.push({k:1,x:ox+dx*(.6+i*.4),y:oy+.25,vx:dx*.5,vy:-.3,s:.1,l:.4});
  // swing anchor?
- if(dy<-.3){let best=null,bd=.62;for(const a of anchors){const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;best=a}}if(best){startSwing(best);return}}
+ if(dy<-.3){let best=null,bd=.62;for(const a of anchors){const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;best=a}}if(best){startSwing(best);return}
+  {let gl=len<WL-.01?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7){const ax=ox+dx*(gl-.06),ay=oy+dy*(gl-.06);if(ay<P.y+.1){startSwing({x:ax,y:ay,rock:1});return}}}}
  const seg=(x,y,w,h)=>{for(let s=.3;s<=len;s+=.1){const px=ox+dx*s,py=oy+dy*s;if(px>x&&px<x+w&&py>y&&py<y+h)return s}return -1};
  let hit=false;
  for(const s of spiders){if(s.st==='corpse'||s.st==='dead'||s.hurt>0)continue;const d=seg(s.x-.32,s.y-.3,.64,.45);if(d<0)continue;hit=true;
@@ -1505,7 +1506,7 @@ function drawWhipAim(t,cX,cY){if(equip!=='whip'||!owned.includes('whip')||P.mode
  const mag=P.aimMag||0;if(mag<=.35)return;const W=whipAimCalc(P.aimX,P.aimY,mag),[ox,oy]=whipOrigin(W.low),dx=Math.cos(W.a),dy=Math.sin(W.a);
  let len=WL,wall=false;for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;wall=true;break}
  let anc=null;if(dy<-.3){let bd=.62;for(const a of anchors){const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;anc=a}}}
- if(!anc)return;const X=x=>x*T-cX,Y=y=>y*T-cY,pulse=.6+.4*Math.sin(t*8);ctx.save();
+ if(!anc&&dy<-.3){let gl=wall?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7&&oy+dy*gl<P.y+.1)anc={x:ox+dx*(gl-.06),y:oy+dy*(gl-.06)}}if(!anc)return;const X=x=>x*T-cX,Y=y=>y*T-cY,pulse=.6+.4*Math.sin(t*8);ctx.save();
  const r=T*.3;ctx.strokeStyle=`rgba(140,230,255,${.5+.4*pulse})`;ctx.lineWidth=Math.max(1.5,T*.05);ctx.beginPath();ctx.arc(X(anc.x),Y(anc.y),r,0,7);ctx.stroke();
  ctx.restore()}
 
@@ -2018,7 +2019,7 @@ addEventListener('resize',resize);addEventListener('orientationchange',()=>setTi
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!paused&&ready){if(hitStop>0)hitStop-=dt;else update(dt*TSC)}draw(now/1000,dt);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__g={P,inv,SP,note(id){addNote(id)},bag(a,b){openBag(a,b)},get worms(){return worms},get spiders(){return spiders},get webs(){return webs},items:()=>items,tool:k=>{if(!owned.includes(k))owned.push(k);setEquip(k)},anch:()=>anchors.filter(a=>a.y<20),amb:()=>({ambT,bgBats,bgEyes,bgSpid,nh:bgHoles.length}),aud:()=>AC?[AC.state,mus.bar,+dangerT.toFixed(2)]:null,fb:(x,y)=>floorBelow(x,y),sT:(x,y)=>solidT(x,y),vib:(x,y)=>vibrate(x,y),get map(){return map},CW,get ropes(){return ropes},get specks(){return specks},chk:(x,y)=>check(x,y)};
+window.__g={P,inv,SP,ev(c){return eval(c)},note(id){addNote(id)},bag(a,b){openBag(a,b)},get worms(){return worms},get spiders(){return spiders},get webs(){return webs},items:()=>items,tool:k=>{if(!owned.includes(k))owned.push(k);setEquip(k)},anch:()=>anchors.filter(a=>a.y<20),amb:()=>({ambT,bgBats,bgEyes,bgSpid,nh:bgHoles.length}),aud:()=>AC?[AC.state,mus.bar,+dangerT.toFixed(2)]:null,fb:(x,y)=>floorBelow(x,y),sT:(x,y)=>solidT(x,y),vib:(x,y)=>vibrate(x,y),get map(){return map},CW,get ropes(){return ropes},get specks(){return specks},chk:(x,y)=>check(x,y)};
 setTimeout(()=>{buildAll();gen();spawnCamp(true);hud();ready=true;const b=$('startBtn');b.disabled=false;b.textContent='Start digging'},40);
 }
 
