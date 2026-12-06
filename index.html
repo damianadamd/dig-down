@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 5:22 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 5:57 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1639,6 +1639,16 @@ function tileCanvas(key,host,dark){const c=cnv(TPW),q=c.getContext('2d'),im=q.cr
 function buildTiles(){for(const v in VIS){const [k,h]=VIS[v];VPAT[v]=ctx.createPattern(tileCanvas(k,h),'repeat')}for(const m of [1,2,3,4])PAT[m]=VPAT[m];
  [['loam',0],['loam',1],['granite',2],['basalt',3]].forEach(([k,l])=>{WPAT[l]=ctx.createPattern(tileCanvas(k,null,.3),'repeat')})}
 
+/* ---------- Kid mode: free digging ---------- */
+let KID=false;
+function kidSetup(){KID=true;for(const it of items)if(['tools','journal','torch','whip'].includes(it.k))it.taken=1;
+ P.hasTools=true;addNote('journal');if(!owned.includes('whip'))owned.push('whip');setEquip('whip');P.torch=TBURN();up.pick=3;up.hook=3;P.hp=P.max;hud()}
+function kidTick(){if(worms.length)worms=[];if(spiders.length)spiders=[];if(webs.length)webs=[];if(globs.length)globs=[];if(bugs.length)bugs=[];if(P.torch<TBURN())P.torch=TBURN();P.hp=P.max;if(P.mode==='ko'){P.mode='normal'}}
+setTimeout(()=>{const s=document.getElementById('startBtn');if(!s)return;const b=document.createElement('button');b.className='btn';b.id='kidBtn';b.textContent='Free dig (kid mode)';b.style.marginTop='10px';
+ b.onclick=()=>{if(!ready)return;document.getElementById('intro').hidden=true;kidSetup();paused=false;say('Free dig! No monsters, and your torch never goes out.',true,true)};
+ s.insertAdjacentElement('afterend',b);const sb=s.onclick;s.onclick=e=>{KID=false;sb&&sb(e)}},0);
+if(/[?&]kid\b/.test(location.search)){const iv=setInterval(()=>{const b=document.getElementById('kidBtn');if(ready&&b){clearInterval(iv);b.click()}},150)}
+
 for(const k of['cside','cdown','cup','pdig','guard','cguard'])KEYS[k]=SHV[k];KEYS.sside=SHV.sside;KEYS.sside2=SHV.sside2;KEYS.sdown=SHV.sdown;{const _kp=keyPose;keyPose=(m,t)=>SHV[m]?shovelPose(m,t):_kp(m,t)}
 KEYS.smelee={len:1.0,hit:.36,k:[[0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3}],[.26,{dr:0,ln:-.2,ha:-1.7,hd:16,pa:-2.1},'io'],[.36,{dr:6,ln:.36,ha:.55,hd:21,pa:.35},'in'],[.46,{dr:5,ln:.3,ha:.45,hd:20,pa:.2},'out'],[1.0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3},'io']]};
 const TW=40,TH=300,CS=3,CW=TW*CS,CH=TH*CS,FLOOR=20,TP=48,TS=512,UN=47;
@@ -1824,7 +1834,7 @@ function breakCell(cx,cy,quiet){const i=cy*CW+cx,v=map[i];if(!v||v===4)return;if
  const it=TY[v].item;if(it&&!quiet){const bn=TY[v].bonus;if(bn&&Math.random()<bn[1]&&give(bn[0],1,(cx-1)/CS,cy/CS))float((cx-1)/CS,cy/CS-.3,'+1 '+bn[0],'#d8b888');P[it+'Bits']=(P[it+'Bits']||0)+1;if(P[it+'Bits']>=(TY[v].per||3)*2){P[it+'Bits']=0;if(give(it,1,(cx-1)/CS,cy/CS)){float((cx-1)/CS,cy/CS,'+1 '+it,'#d8b888');if(it==='stick'&&Math.random()<.35&&give('fibre',1))float((cx-1)/CS,cy/CS-.3,'+1 fibre','#a8b86a')}}}
  if(mat(v)===2&&!quiet){P.pebBits++;if(P.pebBits>=14){P.pebBits=0;if(room({pebble:1}))inv.pebble++;hud()}}
  around(cx,cy)}
-function hurt(n){if(P.mode==='ko')return;sfx('hurt');P.hp-=n;hud();if(P.hp<=0){P.mode='ko';P.koT=0;P.vx=0;P.pin=null;if(P.state!=='stand'&&fitsAs('stand'))setDims('stand');shake=4}else{P.hurtT=.42;shake=Math.max(shake,2)}}
+function hurt(n){if(KID||P.mode==='ko')return;sfx('hurt');P.hp-=n;hud();if(P.hp<=0){P.mode='ko';P.koT=0;P.vx=0;P.pin=null;if(P.state!=='stand'&&fitsAs('stand'))setDims('stand');shake=4}else{P.hurtT=.42;shake=Math.max(shake,2)}}
 
 /* ---------- digging: aim + bite ---------- */
 function solidNear(x,y,r){const c0=Math.floor((x-r)*CS),c1=Math.floor((x+r)*CS),r0=Math.floor((y-r)*CS),r1=Math.floor((y+r)*CS);for(let cy=r0;cy<=r1;cy++)for(let cx=c0;cx<=c1;cx++){if(cx<0||cx>=CW||cy<0||cy>=CH)continue;const v=map[cy*CW+cx];if(v&&v!==4&&((cx+.5)/CS-x)**2+((cy+.5)/CS-y)**2<=r*r)return true}return false}
@@ -1891,7 +1901,7 @@ function fireShot(){shots.push({x:P.x+P.w/2+P.face*.45,y:P.y+.25,vx:P.face*15,vy
 
 /* ---------- update ---------- */
 const ACT_LOCK=()=>P.landT>0&&P.landHeavy;P.swingQ=0;
-function update(dt){
+function update(dt){if(KID)kidTick();
  const kx=(KB.arrowright||KB.d?1:0)-(KB.arrowleft||KB.a?1:0),ky=(KB.arrowdown||KB.s?1:0)-(KB.arrowup||KB.w?1:0);
  const ix=kx||sx,iy=ky||sy,mag=Math.hypot(ix,iy);
  let jp=false;if(I.jump){jp=true;I.jump=false}
