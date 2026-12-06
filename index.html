@@ -37,6 +37,7 @@ body *{font-style:normal!important}
 .folio{font-size:9px!important}.pback{font-size:10px!important}
 .hand,.hand *,#noteRead p.hand,#noteRead p.hand *{text-transform:none!important}
 .hand b{font-family:var(--px);text-transform:uppercase;font-size:.85em}
+#pad{height:72vh!important;top:auto!important;bottom:0!important}
 </style>
 </head><body>
 <style>
@@ -128,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 4:15 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 4:32 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -810,10 +811,9 @@ function updWorms(dt){danger=worms.some(w=>w.st==='alert'||w.st==='chase'||w.st=
    if(wormFloorMove(w,1.5,dt))w.stuck=0;else{w.stuck=(w.stuck||0)+dt;if(w.stuck>2.5){w.st='roam';w.sx=w.x;w.life=12;w.ignore=5;w.stuck=0;continue}}if(wormSees(w))w.lost=0;else{w.lost+=dt;if(w.lost>2){w.st='roam';w.sx=w.x;w.life=14}}}
   else if(w.st==='out'){const ax=pc[0]-w.ex,ay=pc[1]-w.ey,ad=Math.hypot(ax,ay)||1,W=w.wind||1,u=Math.min(1,w.t/(W*.85));w.x=w.ex-ax/ad*.18*u;w.y=w.ey+ay/ad*.1*u-Math.sin(u*PI)*.22;if(w.t>W){w.st='lunge';w.t=0;w.lx=ax/ad;w.ly=ay/ad;w.ex=w.x;w.ey=w.y}}
   else if(w.st==='lunge'){w.x+=w.lx*4.2*dt;w.y+=w.ly*4.2*dt;
-   if(overlap({x:w.x-.15,y:w.y-.15,w:.3,h:.3},P)&&P.mode!=='ko'){
+   if(overlap({x:w.x-.3,y:w.y-.7,w:.6,h:.8},P)&&P.mode!=='ko'){
     if(wormBlocked(w)){blockHit(w);continue}
-    if(Math.random()<.35&&!P.latch&&P.mode==='normal'){w.st='latch';P.latch=w;P.latchMash=0;w.tick=2;w.ox=w.x-(P.x+P.w/2);w.oy=Math.max(.3,Math.min(1.2,w.y-P.y));say('A worm latched on! Mash DIG to shake it off!',true);hurt(.5)}
-    else{if(P.inv<=0){P.inv=1;hurt(.5)}w.st='stun';w.t=.6;w.vx=-w.lx*1.5;w.vy=-1}}
+    {if(P.inv<=0){P.inv=1;hurt(.5)}w.st='stun';w.t=.6;w.vx=-w.lx*1.5;w.vy=-1}}
    else if(w.t>.65||Math.hypot(w.x-w.ex,w.y-w.ey)>2.6||solidT(w.x,w.y)){w.st='stun';w.t=.5;w.vx=w.lx*1.2;w.vy=0}}
   else if(w.st==='latch'){w.x=P.x+P.w/2+Math.sign(w.ox||1)*.22+Math.sin(w.t*14)*.03;w.y=P.y+w.oy;w.tick-=dt;if(w.tick<=0){w.tick=2.5;hurt(.5)}if(P.mode==='ko'||P.latch!==w){if(P.latch===w)P.latch=null;w.st='stun';w.t=.3;w.vx=-P.face*2;w.vy=-2}}
   else if(w.st==='stun'){w.vy=(w.vy||0)+22*dt;const nx=w.x+(w.vx||0)*dt;if(!solidT(nx,w.y))w.x=nx;else w.vx=0;w.vx*=.95;const ny=w.y+w.vy*dt;if(solidT(w.x,ny+.1)){w.vy=0}else w.y=ny;
@@ -825,7 +825,7 @@ function updWorms(dt){danger=worms.some(w=>w.st==='alert'||w.st==='chase'||w.st=
    if(!w.item){let px=w.x,py=w.y;w.seg[0]=[px,py];for(let i=1;i<w.seg.length;i++){const q=w.seg[i],ddx=q[0]-px,ddy=q[1]-py,dd=Math.hypot(ddx,ddy)||1;if(dd>.12){q[0]=px+ddx/dd*.12;q[1]=py+ddy/dd*.12}px=q[0];py=q[1]}}w.seg[0]=[w.x,w.y];if(w.t>240){w.st='dead';if(w.item)w.item.taken=1}continue}
   let px=w.x,py=w.y;w.seg[0]=[px,py];for(let i=1;i<w.seg.length;i++){const s=w.seg[i],ddx=s[0]-px,ddy=s[1]-py,dd=Math.hypot(ddx,ddy)||1;if(dd>.12){s[0]=px+ddx/dd*.12;s[1]=py+ddy/dd*.12}px=s[0];py=s[1]}}
  worms=worms.filter(w=>w.st!=='dead')}
-function hitWorms(hb,dir){for(const w of worms){if(w.st==='dig'||w.st==='gone'||w.st==='warn'||w.st==='corpse')continue;if(!overlap({x:w.x-.22,y:w.y-.22,w:.44,h:.44},hb))continue;
+function hitWorms(hb,dir){for(const w of worms){if(w.st==='dig'||w.st==='gone'||w.st==='warn'||w.st==='corpse')continue;if(!overlap({x:w.x-.36,y:w.y-.78,w:.72,h:.9},hb))continue;
  w.hp--;w.hurt=.2;if(P.latch===w)P.latch=null;shake=Math.max(shake,1.5);
  sfx(w.hp<=0?'squish':'hit');if(w.hp<=0){w.st='corpse';w.t=0;w.vx=dir*1.5;w.vy=-2;if(P.latch===w)P.latch=null;for(let i=0;i<8;i++)parts.push({k:0,x:w.x,y:w.y,vx:(Math.random()-.5)*3,vy:-1-Math.random()*2,c:i%2?'#b8d86a':'#7fa03c',l:.6,r:0,s:.035})}else{w.st='stun';w.t=0;w.vx=dir*3;w.vy=-3}}}
 function latchMash(){const w=P.latch;if(!w)return false;P.latchMash++;shake=Math.max(shake,1);if(P.latchMash>=4){P.latch=null;w.st='stun';w.t=0;w.vx=-P.face*3;w.vy=-4;say('Shook it off!',true)}return true}
@@ -869,7 +869,7 @@ function drawStart(cX,cY,t){const u=T/UN,X=x=>x*T-cX,Y=y=>y*T-cY;
 function drawTorches(cX,cY,t){for(const o of torches){const x=o.x*T-cX,y=o.y*T-cY;cseg([x,y+T*.35],[x,y-T*.05],Math.max(2,T*.07),'#140c10');cseg([x,y+T*.35],[x,y-T*.05],Math.max(1.5,T*.045),'#8a5a30');flameAt(x,y-T*.04,T*.14*(o.fuel/o.max<.2?.6:1),t,o.x*7)}
  if(SP.fireLit){const ff=floorAt(SP.fire);flameAt(SP.fire*T-cX,ff*T-cY-T*.07,T*.38,t,3)}}
 function drawWorms(cX,cY,t,front){for(const w of worms){if(w.st==='dig'||w.st==='gone'||w.st==='warn'){continue}
-  if(front!==(w.st==='latch'))continue;
+  if(front!==(w.st==='latch'))continue;if(WSP.ok){drawWormSprite(w,cX,cY,t);continue}
   for(let i=w.seg.length-1;i>=0;i--){const s=w.seg[i];if(i>0&&solidC(Math.floor(s[0]*CS),Math.floor(s[1]*CS)))continue;const x=s[0]*T-cX,y=s[1]*T-cY,r=T*(i===0?.12:.1-i*.004);
    ctx.fillStyle='#140c10';ctx.beginPath();ctx.arc(x,y,r+1.5,0,7);ctx.fill();ctx.fillStyle=w.st==='corpse'?(i%2?'#8f6f6a':'#7d5f5a'):w.hurt>0?'#fff':i%2?'#c98a82':'#b8746c';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.fillStyle='rgba(90,40,40,.5)';ctx.fillRect(x-r*.8,y-1,r*1.6,1.6)}
   const h=w.seg[0],n=w.seg[1],a=Math.atan2(h[1]-n[1],h[0]-n[0]),x=h[0]*T-cX,y=h[1]*T-cY;ctx.fillStyle='#3a1010';ctx.beginPath();ctx.arc(x+Math.cos(a)*T*.07,y+Math.sin(a)*T*.07,T*.06,0,7);ctx.fill();
@@ -1480,7 +1480,7 @@ function whipResolve(){const [ox,oy]=whipOrigin(),dx=Math.cos(P.whipA),dy=Math.s
   if(s.st==='hang'){s.st='fall';s.vx=-dx*3;s.vy=0;continue}
   s.hp-=(d>len-.6?2:1)+(s.st==='flip'?1:0);s.hurt=.25;s.vx=dx*3+(-dx*5)*(d>len-.6?0:0);s.vy=-3;sfx(s.hp<=0?'squish':'hit');for(let i=0;i<6;i++)parts.push({k:0,x:s.x,y:s.y,vx:(Math.random()-.5)*3,vy:-1-Math.random()*2,c:i%2?'#9fd04a':'#5e8a24',l:.5,r:0,s:.03});
   if(s.hp<=0){s.st='corpse';s.t=0}else if(s.st!=='flip'){s.st='stun';s.t=0}}
- for(const w of worms){if(w.st==='dig'||w.st==='gone'||w.st==='warn'||w.st==='corpse')continue;const d=seg(w.x-.25,w.y-.25,.5,.5);if(d<0)continue;hit=true;hitWorms({x:w.x-.05,y:w.y-.05,w:.1,h:.1},P.face)}
+ for(const w of worms){if(w.st==='dig'||w.st==='gone'||w.st==='warn'||w.st==='corpse')continue;const d=seg(w.x-.36,w.y-.78,.72,.9);if(d<0)continue;hit=true;hitWorms({x:w.x-.05,y:w.y-.05,w:.1,h:.1},P.face)}
  for(const b of bugs){if(b.hp<=0)continue;const d=seg(b.x,b.y-.1,b.w,b.h+.1);if(d<0)continue;hit=true;b.hp-=d>len-.6?2:1;b.hurt=.2;b.kx=P.face*5;b.vy=-3;sfx('hit');if(b.hp<=0)burst(b.x+.45,b.y+.25,3,8)}
  for(const w of webs)if(w.hp>0){for(let s=.3;s<=len;s+=.1){const px=ox+dx*s,py=oy+dy*s;if(Math.abs(px-w.x)<.15&&py>w.y0&&py<w.y1){w.hp=0;sfx('web');for(let i=0;i<8;i++)parts.push({k:0,x:w.x,y:py,vx:(Math.random()-.5)*2,vy:Math.random()-.5,c:'#dcdce6',l:.6,r:0,s:.02});break}}}
  if(hit){hitStop=.07;shake=Math.max(shake,.8);P.whipHit=1;return}
@@ -1531,6 +1531,27 @@ function drawWhipAim(t,cX,cY){if(equip!=='whip'||!owned.includes('whip')||P.mode
  if(!anc&&dy<-.3){let gl=wall?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7&&oy+dy*gl<P.y+.1)anc={x:ox+dx*(gl-.06),y:oy+dy*(gl-.06)}}if(!anc)return;const X=x=>x*T-cX,Y=y=>y*T-cY,pulse=.6+.4*Math.sin(t*8);ctx.save();
  const r=T*.3;ctx.strokeStyle=`rgba(140,230,255,${.5+.4*pulse})`;ctx.lineWidth=Math.max(1.5,T*.05);ctx.beginPath();ctx.arc(X(anc.x),Y(anc.y),r,0,7);ctx.stroke();
  ctx.restore()}
+
+const WIMG={e:'data:image/png;base64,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',w:'data:image/png;base64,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'};
+const WSP={ok:0,e:null,w:null,ew:null,ww:null};
+(function(){let n=0;for(const k of ['e','w']){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='#fff';q.fillRect(0,0,48,48);WSP[k+'w']=c;
+ const d=document.createElement('canvas');d.width=d.height=48;const r=d.getContext('2d');r.drawImage(i,0,0);r.globalCompositeOperation='source-atop';r.fillStyle='rgba(40,20,30,.45)';r.fillRect(0,0,48,48);WSP[k+'d']=d;WSP[k]=i;if(++n===2)WSP.ok=1};i.src=WIMG[k]}})();
+function drawWormSprite(w,cX,cY,t){const H=.95,sc=H*T/44,bx=w.x*T-cX,by=(w.y+.12)*T-cY;
+ let f=w.face||1;const h=w.seg&&w.seg[0],n=w.seg&&w.seg[1];
+ if(['alert','chase','out','lunge'].includes(w.st))f=(P.x+P.w/2)>w.x?1:-1;else if(w.st==='roam'&&w.dir)f=w.dir;else if(h&&n&&Math.abs(h[0]-n[0])>.01)f=h[0]>n[0]?1:-1;w.face=f;
+ let sx=1,sy=1,rot=0,dy=0,clip=null;const ph=t*7+(w.id||0);
+ if(w.st==='roam'||w.st==='chase'){const k=w.st==='chase'?1.6:1;sx=1+Math.sin(ph*k)*.07;sy=1-Math.sin(ph*k)*.06;rot=Math.sin(ph*k*.5)*.05;dy=-Math.abs(Math.sin(ph*k))*1.2}
+ else if(w.st==='alert'){sy=1.1;sx=.94;rot=Math.sin(t*40)*.03}
+ else if(w.st==='out'){const u=Math.min(1,w.t/((w.wind||1)*.85));rot=-.32*u;sx=1+.1*u;sy=1-.12*u+Math.sin(t*50)*.02}
+ else if(w.st==='lunge'){rot=.4;sx=1.18;sy=.9}
+ else if(w.st==='stun'){rot=Math.sin(t*18)*.18;sy=.92}
+ else if(w.st==='emerge'){const u=Math.min(1,w.t/.9);dy=(1-u)*44;clip=by}
+ const corpse=w.st==='corpse';if(corpse){rot=PI/2*.92;sy=.85}
+ const img=corpse?WSP.ed:w.hurt>0?WSP.ew:WSP.e;
+ ctx.save();const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
+ if(clip!=null){ctx.beginPath();ctx.rect(bx-T*2,clip-T*3,T*4,T*3);ctx.clip()}
+ ctx.translate(bx,by);ctx.scale(f,1);ctx.rotate(rot);ctx.scale(sc*sx,sc*sy);ctx.translate(0,dy);
+ if(corpse)ctx.translate(-8,0);ctx.drawImage(img,-23,-46);ctx.imageSmoothingEnabled=sm;ctx.restore()}
 
 for(const k of['cside','cdown','cup','pdig','guard','cguard'])KEYS[k]=SHV[k];KEYS.sside=SHV.sside;KEYS.sside2=SHV.sside2;KEYS.sdown=SHV.sdown;{const _kp=keyPose;keyPose=(m,t)=>SHV[m]?shovelPose(m,t):_kp(m,t)}
 KEYS.smelee={len:1.0,hit:.36,k:[[0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3}],[.26,{dr:0,ln:-.2,ha:-1.7,hd:16,pa:-2.1},'io'],[.36,{dr:6,ln:.36,ha:.55,hd:21,pa:.35},'in'],[.46,{dr:5,ln:.3,ha:.45,hd:20,pa:.2},'out'],[1.0,{dr:3,ln:.12,ha:.35,hd:14,pa:-.3},'io']]};
@@ -1679,12 +1700,12 @@ addEventListener('keyup',e=>{KB[e.key.toLowerCase()]=false});
 const pad=$('pad'),base_=$('base'),knob=$('knob');let sid=null,ox=0,oy=0,sx=0,sy=0;
 function place(x,y,dx,dy){base_.style.transform=`translate(${x-62}px,${y-62}px)`;knob.style.transform=`translate(${x+dx-28}px,${y+dy-28}px)`}
 function rest(){const [cx,cy]=stickC();place(cx,cy,0,0)}
-const stickC=()=>[90,pad.clientHeight-100];
-function stickMove(e){const r=pad.getBoundingClientRect(),[cx,cy]=stickC();let dx=e.clientX-r.left-cx,dy=e.clientY-r.top-cy;const m=Math.hypot(dx,dy),R=52;if(m>R){dx*=R/m;dy*=R/m}if(m<6){sx=sy=0}else{sx=dx/R;sy=dy/R}place(cx,cy,dx,dy)}
-pad.addEventListener('pointerdown',e=>{const r=pad.getBoundingClientRect(),[cx,cy]=stickC();if(Math.hypot(e.clientX-r.left-cx,e.clientY-r.top-cy)>150)return;sid=e.pointerId;pad.setPointerCapture(sid);base_.classList.add('on');stickMove(e)});
+let fc=null;const stickC=()=>fc||[90,pad.clientHeight-100];
+function stickMove(e){const r=pad.getBoundingClientRect();let [cx,cy]=stickC();let dx=e.clientX-r.left-cx,dy=e.clientY-r.top-cy;let m=Math.hypot(dx,dy);const R=52;if(fc&&m>R*1.5){const k=(m-R*1.5)/m;fc=[cx+dx*k,cy+dy*k];[cx,cy]=fc;dx=e.clientX-r.left-cx;dy=e.clientY-r.top-cy;m=Math.hypot(dx,dy)}if(m>R){dx*=R/m;dy*=R/m}if(m<6){sx=sy=0}else{sx=dx/R;sy=dy/R}place(cx,cy,dx,dy)}
+pad.addEventListener('pointerdown',e=>{const r=pad.getBoundingClientRect(),lx=e.clientX-r.left,ly=e.clientY-r.top,[cx,cy]=[90,pad.clientHeight-100];fc=Math.hypot(lx-cx,ly-cy)<60?null:[Math.max(60,Math.min(r.width-60,lx)),Math.max(60,Math.min(r.height-60,ly))];sid=e.pointerId;pad.setPointerCapture(sid);base_.classList.add('on');stickMove(e)});
 pad.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;stickMove(e)});
-const endPad=e=>{if(e.pointerId!==sid)return;sid=null;sx=sy=0;base_.classList.remove('on');rest()};
-pad.addEventListener('pointerup',endPad);pad.addEventListener('pointercancel',endPad);
+const endPad=e=>{if(e.pointerId!==sid)return;sid=null;fc=null;sx=sy=0;base_.classList.remove('on');rest()};
+pad.addEventListener('pointerup',endPad);pad.addEventListener('pointercancel',endPad);pad.addEventListener('lostpointercapture',endPad);
 for(const [id,k] of [['bJump','jump'],['bSwing','swing'],['bStance','stance']]){const el=$(id),u=()=>{el.classList.remove('on');if(k==='swing')I.swingHeld=false};
  el.addEventListener('pointerdown',e=>{e.preventDefault();I[k]=true;if(k==='swing')I.swingHeld=true;el.classList.add('on')});el.addEventListener('pointerup',u);el.addEventListener('pointerleave',u);el.addEventListener('pointercancel',u)}
 {const d=$('bDef'),u=()=>{I.defHeld=false;d.classList.remove('on')};d.addEventListener('pointerdown',e=>{e.preventDefault();I.defHeld=true;d.classList.add('on')});d.addEventListener('pointerup',u);d.addEventListener('pointerleave',u);d.addEventListener('pointercancel',u)}
@@ -1820,11 +1841,11 @@ function update(dt){
    if(iy<-.6&&!prone&&!crouch&&ladAt()){P.lad=ladAt();P.mode='ladder';P.climbD=0;P.vx=P.vy=0}
    else if(iy<-.6&&!prone&&!crouch&&ropeAt()){P.rope=ropeAt();P.mode='rope';P.climbD=0;P.vx=P.vy=0}
    if(P.mode==='normal'){
-    const walkOct=(P.oct===0||P.oct===4||(P.oct<0&&Math.abs(ix)>.3)),walk=lock||P.digging&&Math.abs(Math.atan2(-iy,Math.abs(ix)))>.2?0:(walkOct||prone||crouch)&&Math.abs(ix)>.3?Math.sign(ix):0;
+    const wAng=Math.abs(Math.atan2(-iy,Math.abs(ix))),walk=lock||(P.digging&&(I.swingHeld||KB.x)&&wAng>.2)?0:(Math.abs(ix)>.22&&(wAng<1.2||prone||crouch))?Math.sign(ix):0;
     if(walk)P.face=walk;
     if(!prone&&!crouch){if(P.oct===1||P.oct===7)P.face=1;if(P.oct===3||P.oct===5)P.face=-1}
     P.blocking=!!((I.defHeld||KB.v)&&P.hasTools&&!prone&&!P.latch&&!lock);if(P.blocking){P.digging=false;P.digAnim=0;P.swingQ=0}
-    const slow=P.slowT>0?.45:1,spd=slow*(P.swim?1.7:P.inWater?1.4:P.blocking?.8:prone?1.0:crouch?.9:(Math.abs(ix)>.88?5:2.6));
+    const slow=P.slowT>0?.45:1,spd=slow*(P.swim?1.7:P.inWater?1.4:P.blocking?.8:prone?1.0:crouch?.9:(mag>.86&&wAng<.75?5:2.6));
     const drop=!P.ground&&P.dropping;
     if(drop){P.vx+=(walk*.6-P.vx)*Math.min(1,dt*3);P.vx=Math.max(-.9,Math.min(.9,P.vx))}else P.vx+=(walk*spd-P.vx)*Math.min(1,dt*12);
     if(jp&&P.swim&&!lock){P.vy=Math.min(P.vy,-4.2);P.jumped=1;SP.waves.push({x:P.x+P.w/2,y:P.surf,t:0,a:.5})}
