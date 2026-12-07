@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 1:06 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 1:11 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -747,7 +747,8 @@ function frameAnim(dt){if(!FRok)return null;const p=window.__P;if(!p)return null
    const x1=L.destX+p.w/2;return{k:'ledge',i:6,wx:x0+(x1-x0)*(u-.78)/.22,wy:L.top}}
   case'air':return{k:'jump',i:p.vy<-5.5?0:p.vy<2.5?1:p.vy<10?2:3};
   case'tuck':return{k:'jump',i:1};
-  case'flail':case'flop':return{k:'flail',i:[3,4,5,6,5,4][Math.floor(now*9)%6]};
+  case'flail':return{k:'jump',i:Math.floor(now*8)%2?2:3};
+  case'flop':return{k:'flail',i:[3,4,5,6,5,4][Math.floor(now*9)%6]};
   case'land':return{k:'jump',i:p.landT>.11?4:5};
   case'hland':return{k:'land',i:lim(Math.floor((1-p.landT/1.1)*FRM.land.n),'land')};
   case'splat':return{k:'flail',i:11,fl:[-20,-14]};
@@ -2197,7 +2198,7 @@ function update(dt){if(KID)kidTick();window.__whipBusy=P.whipT>0||P.mode==='swin
  if(I.scav){I.scav=false;scavenge()}
  if(I.eat){I.eat=false;if(P.hp>=P.max)say('You feel fine. Save it for later.');else if(inv.cmeat>0){inv.cmeat--;P.eatT=.9;sfx('eat');P.hp=Math.min(P.max,P.hp+2);float(P.x,P.y-.2,'+2 hearts','#ff8a7a');say('Cooked worm. Chewy, but it fills you up.');hud()}else if(inv.mush>0){inv.mush--;P.eatT=.9;sfx('eat');P.hp=Math.min(P.max,P.hp+1);float(P.x,P.y-.2,'+1 heart','#ff8a7a');hud()}else if(inv.rmeat>0)say("Raw worm meat... you'd better cook it at a fire first.");else say('Nothing to eat. Glowing mushrooms grow in the dark, and worms are... food.')}
  if(Math.random()<dt*6){const sb=$('scavBtn'),st=scavTarget();sb.classList.toggle('glow',!!st);const lb=!st||st.k==='look'?'Look':st.k==='fire'?(SP.fireLit?'Cook':'Light fire'):'Grab';setLbl('scavBtn',lb,!st||st.k==='look'?'eye':st.k==='fire'?'flame':'hand-grab')}
- watTick(dt);P.inv-=dt;P.hurtT-=dt;P.eatT=(P.eatT||0)-dt;P.blockT=Math.max(0,(P.blockT||0)-dt);if(P.mode!=='normal')P.blocking=false;P.landT-=dt;P.idleT+=dt;P.load=Math.max(0,P.load-dt*2.5);
+ watTick(dt);if(P.mode!=='normal'||P.inWater)P.hard=0;P.inv-=dt;P.hurtT-=dt;P.eatT=(P.eatT||0)-dt;P.blockT=Math.max(0,(P.blockT||0)-dt);if(P.mode!=='normal')P.blocking=false;P.landT-=dt;P.idleT+=dt;P.load=Math.max(0,P.load-dt*2.5);
  placeTick(ix,iy);P.aimX=ix;P.aimY=iy;P.aimMag=mag;P.oct=mag>.5?((Math.round(Math.atan2(iy,ix)/(PI/4))%8)+8)%8:-1;
  P.digging=false;
  const grav=()=>{P.vy=Math.min(20,P.vy+30*dt);moveY(P,P.vy*dt)};
@@ -2236,14 +2237,14 @@ function update(dt){if(KID)kidTick();window.__whipBusy=P.whipT>0||P.mode==='swin
     else if(jp&&P.ground&&!prone&&!lock){if(crouch){if(fitsAs('stand')){setDims('stand');hud()}}else{P.vy=-8.9;P.ground=false;P.jumped=1;sfx('jump');dustAt(P.x+P.w/2,P.y+P.h,3)}}
     const wg=P.ground;P.vy=Math.min(20,P.vy+30*dt);if(P.inWater)waterForce(dt);P.stepped=0;P.ground=wg;moveX(P,P.vx*dt,true);moveY(P,P.vy*dt);
     checkItems();
-    if(!P.ground&&P.vy>9&&P.y-P.topY>3.5)P.flop=1;
+    if(!P.ground&&P.vy>9&&P.y-P.topY>3.5){if(P.firstFall)P.flop=1;else P.hard=1}
     if(!P.ground){if(P.wasGround){P.topY=P.y;if(!P.jumped&&P.vy>=0){if(!canFit(P.x,P.y+1/CS+.02,P.w,P.h)){moveY(P,1/CS+.02);P.vy=0}else{P.dropping=1;P.vx=Math.max(-.9,Math.min(.9,P.vx))}}}P.topY=Math.min(P.topY,P.y);if(P.relGrab>0){P.relGrab-=dt;const f=Math.abs(ix)>.3?Math.sign(ix):(Math.sign(P.vx)||P.face);P.face=f;if(tryLedge(f))P.relGrab=0}else tryLedge(ix)}
     if(P.ground)P.jumped=P.dropping=0;
     poolTick(dt);
-    if(P.ground&&!P.wasGround&&!P.inWater&&(P.flop||P.y-P.topY>5.5)){const fall=P.y-P.topY,dmg=P.firstFall?2:Math.min(3,Math.max(.5,.5*Math.ceil((fall-5)/2.25)));
-     P.flop=0;P.firstFall=false;P.vx=0;P.landHeavy=2;setTimeout(()=>sonNote('hurtfall'),3200);P.landT=P.splatD=SP.introT>=0&&SP.introT<6?3.6:2.6;shake=5;burst(P.x+P.w/2,P.y+P.h,1,10);dustAt(P.x+P.w/2,P.y+P.h,9);
+    if(P.ground&&!P.wasGround&&!P.inWater&&(P.flop||P.hard||P.y-P.topY>5.5)){const fall=P.y-P.topY,dmg=P.firstFall?2:Math.min(3,Math.max(.5,.5*Math.ceil((fall-5)/2.25)));
+     const first=!!(P.flop||P.firstFall);P.flop=0;P.hard=0;P.firstFall=false;P.vx=0;if(first){P.landHeavy=2;setTimeout(()=>sonNote('hurtfall'),3200);P.landT=P.splatD=SP.introT>=0&&SP.introT<6?3.6:2.6;shake=5}else{P.landHeavy=1;P.landT=1.1;shake=6;setTimeout(()=>sonNote('hurtfall'),1400)}burst(P.x+P.w/2,P.y+P.h,1,10);dustAt(P.x+P.w/2,P.y+P.h,9);
      if(KID){}else if(P.hp-dmg<=0)hurt(dmg);else{P.hp-=dmg;hud();P.inv=1.2;float(P.x+P.w/2,P.y-.2,'-'+(dmg===.5?'½':dmg)+' ♥','#ff6a5a')}}
-    else if(P.ground&&!P.wasGround){P.flop=0;const fall=P.y-P.topY;if(fall>.5)sfx('land',{v:fall});if(fall>4.5){P.landT=1.1;P.landHeavy=1;shake=4;burst(P.x+P.w/2,P.y+P.h,1,8)}else{P.landT=.22;P.landHeavy=0}dustAt(P.x+P.w/2,P.y+P.h,fall>2?7:3)}
+    else if(P.ground&&!P.wasGround){P.flop=0;P.hard=0;const fall=P.y-P.topY;if(fall>.5)sfx('land',{v:fall});if(fall>4.5){P.landT=1.1;P.landHeavy=1;shake=4;burst(P.x+P.w/2,P.y+P.h,1,8)}else{P.landT=.22;P.landHeavy=0}dustAt(P.x+P.w/2,P.y+P.h,fall>2?7:3)}
     P.walkT+=dt*Math.abs(P.vx)/(Math.abs(P.vx)>4?3:1.6);if(Math.abs(P.vx)>.3)P.idleT=0;
     const held=(I.swingHeld||KB.x||KB.j)&&!P.latch;if(sp)P.swingQ=1;if((held||P.swingQ)&&!P.hasTools){if(sp)say("You need something to dig with. Dad's camp must have a shovel.");P.swingQ=0}
     if((held||P.swingQ)&&P.hasTools&&!lock&&!P.blocking&&P.shootT<=0&&P.swingT<=0){
@@ -2333,7 +2334,7 @@ function choose(t){
  if(!(P.mode==='grab'&&P.grab&&P.grab.it.k==='tools'))pose.stow={pick:P.hasPick,shovel:P.hasTools};pose.pack=P.hasPack;pose.torchOn=P.torch>0;if(pose.held===undefined)pose.held=null;pose.face=(pose.face||1)*P.face;
  if(key!==lastKey){if(curPose&&curPose.grp===grp&&pose.view!=='back'&&curPose.view!=='back'){prevPose=curPose;fadeT=0}else{prevPose=null;fadeT=1}lastKey=key}
  let out=pose;if(prevPose&&fadeT<1){out=blend(prevPose,pose,ease.io(fadeT));out.face=pose.face;out.rx=lerp(prevPose.rx,rx,ease.io(fadeT));out.ry=lerp(prevPose.ry,ry,ease.io(fadeT))}else{out.rx=rx;out.ry=ry}
- out.grp=grp;if(P.inv>0&&P.mode==='normal'&&Math.floor(t*14)%2)out.blink=1;if(P.hurtT>.25)out.flash=(P.hurtT-.25)/.17;
+ out.grp=grp;if(P.inv>0&&P.mode==='normal'&&!(P.landT>0&&P.landHeavy===1)&&Math.floor(t*14)%2)out.blink=1;if(P.hurtT>.25)out.flash=(P.hurtT-.25)/.17;
  curPose=out;return out}
 
 /* ---------- drawing ---------- */
