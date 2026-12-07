@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:38 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:40 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1411,7 +1411,7 @@ function updAmbient(dt){const deep=P.y>FLOOR-1,px=P.x+P.w/2,py=P.y+P.h*.5;
  for(const s of bgSpid){s.t+=dt;if(s.st==='out'){s.x+=s.dir*.6*dt;s.y+=Math.sin(s.t*5)*.05*dt+.15*dt;if(s.t>1.6){s.st='jump';s.t=0;s.x0=s.x;s.y0=s.y;const tx=px-s.dir*(1.2+Math.random()*.8),f=floorBelow(tx,P.y+.4);s.tx=tx;s.ty=(f??P.y+P.h)-.15;sfx('hiss')}}
   else if(s.st==='jump'&&s.t>.7){s.st='done';spiders.push({x:s.tx,y:s.ty,ax:null,ay:null,len:0,st:'hunt',t:0,hp:2,dir:s.dir,cd:.9,rot:0,hurt:0,legs:Math.random()*9});shake=Math.max(shake,.6)}}
  bgSpid=bgSpid.filter(s=>s.st!=='done');
- if(P.torch>0&&deep){while(moths.length<3)moths.push({a:Math.random()*7,r:.35+Math.random()*.35,s:2+Math.random()*3,o:Math.random()*9})}else moths.length=0;
+ moths.length=0;
  if(deep&&ambT.dust<=0){ambT.dust=1.5+Math.random()*4;for(let k=0;k<12;k++){const x=px+(Math.random()-.5)*9,y=py-2-Math.random()*4,cx=Math.floor(x*CS),cy=Math.floor(y*CS);if(solidC(cx,cy)&&!solidC(cx,cy+1)){for(let i=0;i<3+Math.random()*4;i++)parts.push({k:3,x:x+(Math.random()-.5)*.15,y:(cy+1)/CS+.02,vx:(Math.random()-.5)*.2,vy:Math.random()*.4,c:(CHIP[mat(map[cy*CW+cx])]||CHIP[1])[i%3],l:5});break}}}}
 function batShape(x,y,s,ph,a){const f=Math.sin(ph),w=s*(.55+.45*Math.abs(f));ctx.fillStyle=`rgba(6,4,8,${a})`;ctx.beginPath();ctx.ellipse(x,y,s*.18,s*.13,0,0,7);ctx.fill();
  ctx.beginPath();ctx.moveTo(x-s*.1,y);ctx.quadraticCurveTo(x-w*.6,y-s*.45*f-s*.1,x-w,y-s*.1*f);ctx.quadraticCurveTo(x-w*.6,y+s*.05,x-s*.1,y+s*.08);ctx.fill();
