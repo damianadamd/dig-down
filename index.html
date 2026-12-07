@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:03 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:08 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1502,10 +1502,10 @@ function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(
  // snag an item and pull it in
  for(const it of items){if(it.taken||it.k==='fire'||it.k==='look')continue;const iy=it.y!=null?it.y-.15:floorAt(it.x)-.15;const d=seg(it.x-.3,iy-.35,.6,.6);if(d<0||d<.8)continue;
   it.x=P.x+P.w/2+P.face*.3;if(it.y!=null)it.y=P.y+P.h;sfx('pick');say('Snagged it.',true,true);setTimeout(()=>{if(P.mode==='normal')scavenge()},120);return}}
-function whipTick(dt){if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipResolve();if(P.whipT>.52)P.whipT=0}
+function whipTick(dt){if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipResolve();if(P.whipT>.52)P.whipT=0}
 // --- swinging ---
-function startSwing(a){if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y)+.5)};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
-function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}if(P.climbing>0)P.climbing-=dt;
+function startSwing(a){P.biteFx=.45;{const cx=Math.floor(a.x*CS),cy=Math.floor(a.y*CS);for(let i=0;i<7;i++)parts.push({k:3,x:a.x+(Math.random()-.5)*.15,y:a.y+(Math.random()-.5)*.15,vx:(Math.random()-.5)*2.2,vy:-Math.random()*1.8,c:['#7a4f30','#4a2e1c','#9a6a44'][i%3],l:4});dustAt(a.x,a.y,4)}if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y)+.5)};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
+function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.climbing>0)P.climbing-=dt;
  if(iy>-.25)P.climbLock=0;const climbing=iy<-.4&&!P.climbLock,MINL=.85;
  // at the top of the whip with a ledge in reach: scramble the last bit and grab it
  if(climbing&&s.L<=MINL+.05&&ledgeFor(s.a)){climbRope(s,1.3*dt);if(Math.abs(ix)>.3)P.face=Math.sign(ix);return}
@@ -1532,28 +1532,40 @@ function climbPose(){const P2=base(),ph=P.climbPh||0,hand=o=>{const u=((ph+o)%1+
  P2.hF=[4,hand(0)];P2.hB=[1,hand(.5)];P2.hip=[-3,-36+Math.abs(s)*2.5];P2.ln=.14+s*.03;P2.fF=[10,-9-Math.max(0,s)*13];P2.fB=[8,-7-Math.max(0,-s)*13];P2.look=-.45;return P2}
 function swingPose(t){if(P.climbing>0)return climbPose();const P2=base(),s=P.sw,k=Math.sin(t*2);P2.hF=[3,-82];P2.hB=[-1,-80];P2.hip=[0,-33];P2.ln=s?-s.th*.35:0;P2.fF=[4+k*2,1];P2.fB=[-3-k*2,-3];P2.look=-.3;return P2}
 // --- drawing the whip ---
-function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0,-40])}catch(e){return}const X=x=>x*T-cX,Y=y=>y*T-cY;
- let pts=null;
- if(P.mode==='swing'&&P.sw)pts=[hand,[P.sw.a.x,P.sw.a.y]];else if(P.tether)pts=[hand,[P.tether.a.x,P.tether.a.y]];
- else if(P.whipT>0){const w=P.whipT,dx=Math.cos(P.whipA),dy=Math.sin(P.whipA),L=P.whipLen||WL,n=14;pts=[];
+/* ---------- whip rendering (pixel layer matching the miner) ---------- */
+const WTOT=4.4;let wlc=null,wlx=null,wTail=[];
+function wLayer(){const k=MLD||2,w=Math.ceil(W/k),h=Math.ceil(H/k);if(!wlc){wlc=document.createElement('canvas');wlx=wlc.getContext('2d')}if(wlc.width!==w||wlc.height!==h){wlc.width=w;wlc.height=h}wlx.setTransform(1,0,0,1,0,0);wlx.clearRect(0,0,w,h);wlx.imageSmoothingEnabled=false;return k}
+function whipStroke(q,pts,w0,w1,t){const n=pts.length-1;if(n<1)return;let acc=0;const seglen=[];for(let i=0;i<n;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seglen.push(l);acc+=l}
+ const wAt=u=>u>.9?1:w0+(w1-w0)*u;q.lineCap='round';q.lineJoin='round';
+ let s0=0;for(let i=0;i<n;i++){const u=s0/acc;q.strokeStyle='#120904';q.lineWidth=wAt(u)+1.2;q.beginPath();q.moveTo(pts[i][0],pts[i][1]);q.lineTo(pts[i+1][0],pts[i+1][1]);q.stroke();s0+=seglen[i]}
+ s0=0;for(let i=0;i<n;i++){const u=s0/acc;q.strokeStyle=u>.88?'#b8955a':'#6a3e1c';q.lineWidth=wAt(u);q.beginPath();q.moveTo(pts[i][0],pts[i][1]);q.lineTo(pts[i+1][0],pts[i+1][1]);q.stroke();s0+=seglen[i]}
+ // braid: alternating light/dark ticks along the length
+ let d=0,k=0;s0=0;for(let i=0;i<n;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],L=seglen[i]||1e-6,ux=(x1-x0)/L,uy=(y1-y0)/L;while(d<s0+L){const u=d/acc;if(u>.86)break;const f=(d-s0)/L,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f,ww=wAt(u)*.5;
+   q.fillStyle=k%2?'#a8743e':'#4a2a12';q.fillRect(Math.round(x),Math.round(y),1,1);k++;d+=2}s0+=L}}
+function whipHandle(q,h,dir){const [hx,hy]=h,ex=hx-dir[0]*5.5,ey=hy-dir[1]*5.5;q.lineCap='butt';q.strokeStyle='#120904';q.lineWidth=5;q.beginPath();q.moveTo(ex,ey);q.lineTo(hx+dir[0]*1.5,hy+dir[1]*1.5);q.stroke();
+ q.strokeStyle='#4a2c14';q.lineWidth=3;q.beginPath();q.moveTo(ex,ey);q.lineTo(hx+dir[0]*1.5,hy+dir[1]*1.5);q.stroke();q.fillStyle='#8a5a30';for(const f of [.25,.6])q.fillRect(Math.round(ex+(hx-ex)*f)-1,Math.round(ey+(hy-ey)*f)-1,2,2);
+ q.fillStyle='#120904';q.fillRect(Math.round(ex)-2,Math.round(ey)-2,4,4);q.fillStyle='#d8b04a';q.fillRect(Math.round(ex)-1,Math.round(ey)-1,2,2)}
+const SPADE=['..kkk.......','.kiiik......','kiiiikkkk...','kiriikllSSkk','kiriikSsssSSk','kiiiikkSssk..','.kiiik..kkk..','..kkk........'];
+const SPAL={k:'#0e0a08',i:'#4a4e55',r:'#9aa0a8',l:'#eef2f5',S:'#b9c0c8',s:'#7c838c'};
+function spadeAt(q,x,y,ang,embed){q.save();q.translate(Math.round(x),Math.round(y));q.rotate(ang);q.scale(1.35,1.35);q.translate(embed?-8:-4,-4);for(let r=0;r<SPADE.length;r++){const row=SPADE[r];for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.')continue;if(embed&&c>8)continue;q.fillStyle=SPAL[ch];q.fillRect(c,r,1.02,1.02)}}q.restore()}
+function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0,-40])}catch(e){return}
+ const k=wLayer(),X=x=>(x*T-cX)/k,Y=y=>(y*T-cY)/k,q=wlx;let pts=null,anchor=null,embed=false,slack=0;
+ if((P.mode==='swing'&&P.sw)||P.tether){const A=P.sw?P.sw.a:P.tether.a;anchor=A;embed=true;const d=Math.hypot(A.x-hand[0],A.y-hand[1]),L=P.sw?P.sw.L:P.tether.L;slack=Math.max(0,L-d);
+  const n=16,bf=P.biteFx||0;pts=[];for(let i=0;i<=n;i++){const u=i/n;let x=hand[0]+(A.x-hand[0])*u,y=hand[1]+(A.y-hand[1])*u;y+=Math.sin(u*PI)*Math.min(.9,slack*.6);
+   if(bf>0){const nx=-(A.y-hand[1])/(d||1),ny=(A.x-hand[0])/(d||1),amp=bf*.5*Math.sin(u*PI)*Math.sin(u*14-t*40);x+=nx*amp;y+=ny*amp}pts.push([X(x),Y(y)])}
+  // spare whip dangles from the hand while climbing
+  const spare=Math.max(0,WTOT-L-.2);if(spare>.15){const tl=Math.min(1.6,spare),m=8,sw=Math.sin(t*2.2)*.12+(P.sw?-P.sw.om*.08:0);const tail=[];for(let i=0;i<=m;i++){const u=i/m;tail.push([X(hand[0]+Math.sin(u*2+t*1.7)*.06*u+sw*u*u*tl),Y(hand[1]+u*tl)])}whipStroke(q,tail,1.4,1,t)}}
+ else if(P.whipT>0){const w=P.whipT,dx=Math.cos(P.whipA),dy=Math.sin(P.whipA),Lw=P.whipLen||WL,n=18;pts=[];
   for(let i=0;i<=n;i++){const u=i/n;let x,y;
-   if(w<.2){const k=w/.2;x=hand[0]-P.face*u*.9*k;y=hand[1]-.2*k+u*u*.9;}
-   else if(w<.32){const k=Math.min(1,(w-.2)/.05),l=L*k;x=hand[0]+dx*l*u-dy*Math.sin(u*PI*1.5)*.06*(1-k);y=hand[1]+dy*l*u+dx*Math.sin(u*PI*1.5)*.06*(1-k)}
-   else{const k=1-Math.min(1,(w-.32)/.2),l=L*k;x=hand[0]+dx*l*u;y=hand[1]+dy*l*u+Math.sin(u*PI)*.22*(1-k)+u*u*(1-k)*.18}
-   pts.push([x,y])}}
- if(!pts)return;ctx.lineCap='round';ctx.lineJoin='round';const n=pts.length-1;
- for(let i=0;i<n;i++){const k=i/n;ctx.strokeStyle='#0e0704';ctx.lineWidth=Math.max(2.5,T*(.15-.1*k));ctx.beginPath();ctx.moveTo(X(pts[i][0]),Y(pts[i][1]));ctx.lineTo(X(pts[i+1][0]),Y(pts[i+1][1]));ctx.stroke()}
- for(let i=0;i<n;i++){const k=i/n;ctx.strokeStyle=i%2?'#7a4e28':'#9a6838';ctx.lineWidth=Math.max(1.5,T*(.095-.065*k));ctx.beginPath();ctx.moveTo(X(pts[i][0]),Y(pts[i][1]));ctx.lineTo(X(pts[i+1][0]),Y(pts[i+1][1]));ctx.stroke()}
- ctx.strokeStyle='rgba(255,220,170,.35)';ctx.lineWidth=Math.max(1,T*.02);ctx.beginPath();ctx.moveTo(X(pts[0][0]),Y(pts[0][1])-1);for(let i=1;i<=n*.7;i++)ctx.lineTo(X(pts[i][0]),Y(pts[i][1])-1);ctx.stroke();
- ctx.strokeStyle='#2a1a0e';ctx.lineWidth=Math.max(3,T*.16);ctx.beginPath();ctx.moveTo(X(hand[0]),Y(hand[1]));const hx=pts[1][0]-hand[0],hy=pts[1][1]-hand[1],hl=Math.hypot(hx,hy)||1;ctx.lineTo(X(hand[0]+hx/hl*.22),Y(hand[1]+hy/hl*.22));ctx.stroke();
- {const e=pts[n],q=pts[n-1],a=Math.atan2(Y(e[1])-Y(q[1]),X(e[0])-X(q[0]));drawSpadeHead(X(e[0]),Y(e[1]),a,P.mode==='swing')}
- if(P.crackFx>0&&P.whipT>0){const e=pts[n],r=T*(.35-P.crackFx*1.5);ctx.strokeStyle=`rgba(255,245,210,${P.crackFx*8})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(e[0]),Y(e[1]),Math.max(2,r),0,7);ctx.stroke()}
- for(let i=0;i<pts.length-1;i++){const k=i/(pts.length-1);ctx.strokeStyle='#160c06';ctx.lineWidth=Math.max(1.5,T*(.085-.05*k));ctx.beginPath();ctx.moveTo(X(pts[i][0]),Y(pts[i][1]));ctx.lineTo(X(pts[i+1][0]),Y(pts[i+1][1]));ctx.stroke()}
- for(let i=0;i<pts.length-1;i++){const k=i/(pts.length-1);ctx.strokeStyle='#a8743e';ctx.lineWidth=Math.max(1,T*(.05-.035*k));ctx.beginPath();ctx.moveTo(X(pts[i][0]),Y(pts[i][1]));ctx.lineTo(X(pts[i+1][0]),Y(pts[i+1][1]));ctx.stroke()}}
-
-setTimeout(()=>setEquip(equip),0);
-
-/* aim preview: where the whip will land */
+   if(w<.2){const kk=w/.2;x=hand[0]-P.face*u*1.1*kk+Math.sin(u*4+w*20)*.1*u;y=hand[1]-.25*kk+u*u*1.0-Math.sin(u*PI)*.4*kk}
+   else if(w<.32){const kk=Math.min(1,(w-.2)/.07),l=Lw*kk,wave=Math.sin(u*PI*2.2-(w-.2)*50)*.22*(1-kk)*Math.sin(u*PI);x=hand[0]+dx*l*u-dy*wave;y=hand[1]+dy*l*u+dx*wave}
+   else{const kk=1-Math.min(1,(w-.32)/.2),l=Lw*kk;x=hand[0]+dx*l*u;y=hand[1]+dy*l*u+Math.sin(u*PI)*.35*(1-kk)+u*u*(1-kk)*.3}
+   pts.push([X(x),Y(y)])}}
+ if(!pts){return}
+ const n=pts.length-1;whipStroke(q,pts,2.4,1,t);const d0=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]],dl=Math.hypot(d0[0],d0[1])||1;whipHandle(q,pts[0],[d0[0]/dl,d0[1]/dl]);
+ const e=pts[n],p2=pts[Math.max(0,n-2)],ang=Math.atan2(e[1]-p2[1],e[0]-p2[0]);spadeAt(q,e[0],e[1],ang,embed);
+ if(P.crackFx>0&&P.whipT>0){q.strokeStyle=`rgba(255,245,210,${Math.min(1,P.crackFx*10)})`;q.lineWidth=1;q.beginPath();q.arc(e[0],e[1],Math.max(2,(.09-P.crackFx)*90/k*T/30),0,7);q.stroke()}
+ const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(wlc,0,0,wlc.width*k,wlc.height*k);ctx.imageSmoothingEnabled=sm}
 function drawWhipAim(t,cX,cY){if(equip!=='whip'||!owned.includes('whip')||P.mode!=='normal'||P.whipT>0||P.state==='prone'||P.blocking)return;
  const mag=P.aimMag||0;if(mag<=.35)return;const W=whipAimCalc(P.aimX,P.aimY,mag),[ox,oy]=whipOrigin(W.low),dx=Math.cos(W.a),dy=Math.sin(W.a);
  let len=WL,wall=false;for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;wall=true;break}
