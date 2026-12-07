@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:33 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:36 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -646,7 +646,7 @@ function splatPose(e,D,F){
  P.look=e<.6?-.2:-.2-.9*cl((e-.6)/.5)+Math.sin(e*3)*.06;P.eyes=e<.5?'closed':null;P.hurtFace=1;return P}
 const SKIMG={hat:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA8klEQVR4XmNgGOKAkQ7u/4/FDqrZSzWDsID/7dGWDKoagnApTWMlMFvbawqIoordTDSKAbDjkQHM8dQGVAkFXKFvYCLL8PXLF7j0nSMP4eyKnVeRtZHtDhZqhwgyADke2dEgIKanyGDuqMDgm+8IV6rtNQWUT8jyBFmaiAD/4zQV4MqyapwYeAW5MLRB8wJF+YHaHgCXOLDMy83DwyCnLgZ24ZQJh+EemL7rIoxNsf0UG4AEMEqdT5+YGJK6t1DTjlEwCkbBKBgFo2AUjIJRMApGwSgYBaNgFIyCUTAKRsEoGAWjYBSMglEwCkbBKBgFlAEAczMsBin3VxsAAAAASUVORK5CYII=',face:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAi0lEQVR4Xu3QsQmEQBCF4cEaxB5MFARLOCMTQwu4wAIEMbAJg8ts4aIrwdQCZCPDw8QKVhAUNt8Fwf+DCXaCmXkrAgCAI0OdaxExKvEDPb5fZ+/2joPPmrtSV1mst29rLYDn8gsSPzDGK7VYX+c0wLT+r4P7IpYoDY938/lZDwIAAAAAAAAAAAA8xQ4ejCHZ70R6EAAAAABJRU5ErkJggg==',pack:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACgUlEQVR4XmNgGAWjYBSMglEwCoYwYKSC2//jMYMa5uMFLBR4AOzwxjkpDNy/fjBcmnyEwXmWC9i4eNs5DEzMbAz//v6iwHjiALkh9L/DXZtBssaS4XnLcYZ3H34waPc4Mhzc+42Bn4MTbHN/xVwQRa75RAMmolWigZeOFgwXjv5n4OX9zSBZ4cjQ2/6U4fMniHF7Dz1jKOxIBjHxJS+qAHJD6L+elyfYAQb3rzOwhFuBHX/zxluwmLOdFMOVWx/A7N3z1pJrB1GAkjzA8PryDYZ3zAwMYgwMDB8+fGcwMRMEWwpyvI6aACwZ0RRQEjrw5CEpq8ggqqsB9wAIzGtYxhCnqcCw6PoDSuygOfgfp6nw30hEDOQZDMzLLzRo8wA4g5aZKzNYGHMwBE27Cg5tdLDo+gOal0RkRy8o5N99hzhZS5wZxe0vPv0F8+nhAbKLUZDjhDgZwNjZXoDBz12A4Y2nOc3TLDqgqBSCgb0HIUWmCMNJunuA3Bj4f6TOmCEtVJjuDqZGDICbEa/e/GAImXmbwUtWiiHaVwBsLjcHxPhZqyEVGj0AuTHAcOLsD4YYNSlwHjh/8QfDwd8yDBevfWY4cvIHAyhzg3Bk7Qx6+IFkAC77mZjZQMUonD1t9kxwuQ+qE3wUFMB4ULeFfBQUwKEPLkbluBkmXvvGECsFidBrL/+C5QZ1MQpzPAiAmtMgxwsJQDMBSAxaR9AakF2RgZIHLBZwORYaC5TYQRCQnYlBnZUtDx6gOB45VkBg7+3nBB1AKaBG6IAbbKDYQAcgD9KjV0YtgNEalZRVpHlrlCpNCShAjk1QkUqtgBkFo2AUjIJRMApGwSgYBaNgFIwCrAAAMMDEuGFDNlEAAAAASUVORK5CYII=',torso:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABIUlEQVR4XmNgGAWjYBSMglEwCkbBKBi5gJHWXtdwjP8PsmOT7S+GI+dvMiy995Xh/cv3DOfevKKK3Uw09gDY8dx8fAyRF0UY9n8WYRALKgQ5nmrWslDNJBzA7MVBhgBNbgZuHg6GvMO8DDyXrlLVSqpEIx7wX8MxHiwNigU+IQEwW0JGmmF5cwaISbH9tE5CNAd098Ddi+eo6ima5wEY+PrpExgr6xsNTQ8g5wFqgiGfhOjuAWonIbp7gNqA7h6gdilEdw+MJiE0QPcYoDageUUm9Hgr3M0/GRgY5s1JY0hKqaFKO4hqhuBrzKlqa2CVvn31BlXsp3USgrc2oQ4GA2o5HgRo7QGsAFesjIJRMApGwSgYBaNgFIyCUTAKRsGIAgA5pj1fwuUEjgAAAABJRU5ErkJggg==',upper:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAJCAYAAAD+WDajAAAAR0lEQVR4XmNkgID/UBoGGEEMEPHf2D+XQcfKAi5j72LFkGSsyMAEEvn66RPDlWMn0DQzQCRxASpLghwDciyKseiOAvsHlz8BHLQOY9IS2QsAAAAASUVORK5CYII=',fore:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAALCAYAAABcUvyWAAAAbUlEQVR4XmNkgID/UBoGGBlBgvPO3oeLHNxzjGFheTQDC0hkalMfmgYGBrAODFEGBoiObVHWDCoqcmB5cUNFBv7ANgYmbKpBgLDEnTuPwMbAANgOkPnIgjAActX/W3WR/z+urwKzQRjkXKw+BwBiNhxRAy4PgQAAAABJRU5ErkJggg==',thigh:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAANCAYAAACUwi84AAAASUlEQVR4XmNkgID/UBodMDKCJFW1NRjkZPgZhMUFwApUhDkYBIU4GUprVzAw4dAJBzRQALIfGdDACnRAAyvuvP2BYgsoqPHGBQB8fwkXipRuEAAAAABJRU5ErkJggg==',shin:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAOCAYAAAAWo42rAAAAeElEQVR4XmNkgID/UBodMMIEWECKVLU1GORk+BmExQUYVIQ5GASFOBlKa1egaGLCYRIGGFYKQeGEKwxBACUcGeI0FRgk+JgZLIw5wLInzv5g6Dp5l3A4gjSUmSvDYgxsI0o4gkyCASTFYACKQhSArBgZEPIMDDACAL0bFr2t/9eBAAAAAElFTkSuQmCC',upperD:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAcAAAAJCAYAAAD+WDajAAAASElEQVR4XmNkgID/UBoGGEEMEPFfTt+RQVpZCS6jqqnEsKi1moEJJPLrxw+Gp3fvoWlmgEjiAlSWBDkG5FgUY9EdBfYPLn8CAJJOD9yUyCUPAAAAAElFTkSuQmCC',foreD:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAALCAYAAABcUvyWAAAAbUlEQVR4XmNkgID/UBoGGBlBgnHVrXCR29fvMRxfN5eBBSRyYMseNA0MDGAdGKIMDBAduWbKDKKiQmB5PjkRhoLp2xmYsKkGAcISr1+/AxsDA2A7QOYjC8IAyFX/m7xN/0/I9ASzQRjkXKw+BwBx0xsDNbfRjwAAAABJRU5ErkJggg==',thighD:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAANCAYAAACUwi84AAAASUlEQVR4XmNkgID/UBodMDKCJMUkJRiEBDkZuPk4wQrEuFkZuLhZGdZuOsPAhEMnHNBAAch+ZEADK9ABDax49fU3ii2goMYbFwBfvQkXKZIhewAAAABJRU5ErkJggg==',shinD:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAOCAYAAAAWo42rAAAAeUlEQVR4XmNkgID/UBodMMIEWECKxCQlGIQEORm4+TgZxLhZGbi4WRnWbjqDookJh0kYYFgpBIUTrjAEAZRwZLCQEGbg42RiUJIDBSsDw71Hfxh23X9NOBxBGtwURWExBrYRJRxBJsEAkmIwgNiFBJAVIwNCnoEBRgBVURYV9jD/NgAAAABJRU5ErkJggg=='};
 /* ---------- PixelLab skin on the rig ---------- */
-const SKIN={on:true,ok:false,im:{},S:1.5};
+const SKIN={on:true,ok:false,im:{},S:1.5};const mlF=cnv(1),mfx=mlF.getContext('2d');let mlFon=false;
 (function(){let n=0;const ks=Object.keys(SKIMG);for(const k of ks){const i=new Image();i.onload=()=>{if(++n===ks.length)SKIN.ok=true};i.src=SKIMG[k];SKIN.im[k]=i}
  try{const v=localStorage.getItem('digdown.skin');if(v==='0')SKIN.on=false}catch(e){}})();
 const SKH=[25,30],SKSF=[26.5,15.5],SKSB=[24.5,15.5],SKN=[25.5,12];
@@ -694,6 +694,9 @@ function skinMiner(P,dt){
   if(fork){const w=out?3.6:1.8,c=out?C.out:'#7a4a24';seg([armF[1][0],armF[1][1]+3],fork.base,w+.4,c);seg(fork.base,fork.l,w,c);seg(fork.base,fork.r,w,c)}
   if(!out){skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0);skFist(armF[1],armF[0],0)}
   if(fork&&!out){g.strokeStyle='#d9b08a';g.lineWidth=1;g.beginPath();g.moveTo(fork.r[0],fork.r[1]);g.lineTo(fork.pouch[0],fork.pouch[1]);g.stroke()}}
+ if(window.__ropeOcc){const g0=g,tr=g.getTransform();if(mlF.width!==ml.width||mlF.height!==ml.height){mlF.width=ml.width;mlF.height=ml.height}
+  g=mfx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,mlF.width,mlF.height);g.setTransform(tr);g.imageSmoothingEnabled=false;
+  skLimb('thigh',hip,legF[0],0);skLimb('shin',legF[0],legF[1],0);skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0);skFist(armF[1],armF[0],0);g=g0;mlFon=true}
  g.imageSmoothingEnabled=sm;
  const hc=bp([27,7]),mo=bp([28.5,10.5]);
  return{tip:tp,mouth:mo,hF:armF[1],hB:armB[1],fork:fork&&fork.base,ch,kF:legF[0],fF:legF[1],hp:hip}}
@@ -1563,13 +1566,11 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
   const n=14,bf=P.biteFx||0;pts=[];for(let i=0;i<=n;i++){const u=i/n;let x=up[0]+(A.x-up[0])*u,y=up[1]+(A.y-up[1])*u;y+=Math.sin(u*PI)*Math.min(.9,slack*.6);
    if(bf>0){const nx=-(A.y-up[1])/(d||1),ny=(A.x-up[0])/(d||1),amp=bf*.5*Math.sin(u*PI)*Math.sin(u*14-t*40);x+=nx*amp;y+=ny*amp}pts.push([X(x),Y(y)])}
   const spare=Math.max(0,WTOT-L-.2),tail=[[X(up[0]),Y(up[1])],[X(lo[0]),Y(lo[1])]];const tl=Math.min(2.2,spare+.3),sw=Math.sin(t*2.2)*.1+(P.sw?-P.sw.om*.08:0);
-  if(P.climbing>0&&!P.tether){const F=P.face||1,feetY=P.y+P.h,end=Math.max(feetY+.35,lo[1]+tl);let kn=null,ft=null;try{if(mm.r.kF){kn=mm.toW(mm.r.kF);ft=mm.toW(mm.r.fF)}}catch(e){}
-   if(P.climbWall){// rope runs down the wall in front of his feet
-    const wx=P.x+P.w/2+F*(P.w/2+.06);tail.push([X(wx-F*.02),Y(lo[1]+.25)]);for(let i=1;i<=6;i++){const u=i/6;tail.push([X(wx+Math.sin(t*1.5+u*3)*.015),Y(lo[1]+.25+(end-lo[1]-.25)*u)])}}
-   else{// foot lock: down the front of his body, around the front shin, pinched under the foot
-    const fx=P.x+P.w/2+F*.24,midY=P.y+P.h*.42;tail.push([X(fx),Y(midY)]);
-    if(kn&&ft){tail.push([X(kn[0]+F*.1),Y(kn[1]+.02)]);tail.push([X(ft[0]-F*.02),Y(ft[1]-.08)]);tail.push([X(ft[0]+F*.08),Y(ft[1]+.04)]);const by=Math.max(ft[1]+.4,end);for(let i=1;i<=4;i++){const u=i/4;tail.push([X(ft[0]+F*.06+Math.sin(t*1.8+u*2)*.04*u+sw*u*u),Y(ft[1]+.04+(by-ft[1]-.04)*u)])}}
-    else{for(let i=1;i<=5;i++){const u=i/5;tail.push([X(fx+sw*u*u),Y(midY+(end-midY)*u)])}}}}
+  if(P.climbing>0&&!P.tether){// held in the hands, drops down in front of the body and between the legs (near leg hides it), hangs below the feet
+   const F=P.face||1,feetY=P.y+P.h;let ft=null;try{if(mm.r.fF)ft=mm.toW(mm.r.fF)}catch(e){}
+   const bx=ft?ft[0]-F*.05:lo[0],byy=ft?ft[1]-.02:feetY,end=Math.max(byy+.45,lo[1]+tl);
+   for(let i=1;i<=4;i++){const u=i/4;tail.push([X(lo[0]+(bx-lo[0])*u),Y(lo[1]+(byy-lo[1])*u)])}
+   for(let i=1;i<=4;i++){const u=i/4;tail.push([X(bx+Math.sin(t*1.8+u*2)*.04*u+sw*u*u),Y(byy+(end-byy)*u)])}}
   else{for(let i=1;i<=7;i++){const u=i/7;tail.push([X(lo[0]+Math.sin(u*2+t*1.7)*.06*u+sw*u*u*tl),Y(lo[1]+u*Math.min(1.6,tl))])}}
   whipStroke(q,tail,1.2,.8,t);const te=tail[tail.length-1],tp=tail[tail.length-2];q.strokeStyle='#120904';q.lineWidth=3;q.lineCap='butt';q.beginPath();q.moveTo(te[0],te[1]);q.lineTo(te[0]+(te[0]-tp[0])*.6,te[1]+(te[1]-tp[1])*.6);q.stroke();q.strokeStyle='#3e2410';q.lineWidth=1.6;q.stroke();
   P._fists=[[X(lo[0]),Y(lo[1])],[X(up[0]),Y(up[1])]]}
@@ -2044,7 +2045,7 @@ function fireShot(){shots.push({x:P.x+P.w/2+P.face*.45,y:P.y+.25,vx:P.face*15,vy
 
 /* ---------- update ---------- */
 const ACT_LOCK=()=>P.landT>0&&P.landHeavy;P.swingQ=0;
-function update(dt){if(KID)kidTick();window.__whipBusy=P.whipT>0||P.mode==='swing'||!!P.tether;
+function update(dt){if(KID)kidTick();window.__whipBusy=P.whipT>0||P.mode==='swing'||!!P.tether;window.__ropeOcc=P.mode==='swing'||(!!P.tether&&P.mode==='normal');
  const kx=(KB.arrowright||KB.d?1:0)-(KB.arrowleft||KB.a?1:0),ky=(KB.arrowdown||KB.s?1:0)-(KB.arrowup||KB.w?1:0);
  const ix=kx||sx,iy=ky||sy,mag=Math.hypot(ix,iy);
  let jp=false;if(I.jump){jp=true;I.jump=false}
@@ -2210,6 +2211,7 @@ function drawBug(b,cX,cY){const s=T/32;ctx.save();ctx.translate((b.x+b.w/2)*T-cX
 function lantern(q,x,y,sw){q.save();q.translate(x,y);q.rotate(sw*.25);q.strokeStyle='#2a2018';q.lineWidth=1;q.beginPath();q.moveTo(0,-3);q.lineTo(0,0);q.stroke();q.fillStyle='#3a2a1c';q.fillRect(-2.6,0,5.2,1.4);q.fillStyle='#ffd77a';q.fillRect(-2.2,1.4,4.4,4.6);q.fillStyle='#fff4c8';q.fillRect(-1,2.4,2,2.6);q.fillStyle='#3a2a1c';q.fillRect(-2.6,6,5.2,1.3);q.restore()}
 let MLD=3;function skinOn(){return SKIN.on&&SKIN.ok}
 function drawMinerAt(Q,cX,cY,dt){
+ mlFon=false;
  MLD=skinOn()?Math.max(1,Math.round(1.5*T/UN)):3;if(skinOn())SKIN.S=MLD*UN/T;const mw=Math.ceil(W/MLD),mh=Math.ceil(H/MLD);if(ml.width!==mw||ml.height!==mh){ml.width=mw;ml.height=mh}
  const k=T/UN/MLD,ox=(Q.rx*T-cX)/MLD,oy=(Q.ry*T-cY)/MLD;
  g=mctx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,ml.width,ml.height);flameL=null;if(Q.blink)return null;
@@ -2262,7 +2264,7 @@ function draw(t,dt){
  const Q=choose(t);fadeT=Math.min(1,fadeT+dt/.15);
  if(P.tether&&P.mode==='normal'&&Q&&!P.digging){Q.hF=[13,-72];Q.held=null}
  const mm=drawMinerAt(Q,cX,cY,dt);ctx.imageSmoothingEnabled=false;ctx.drawImage(ml,0,0,ml.width*MLD,ml.height*MLD);ctx.imageSmoothingEnabled=true;
- flameW=mm&&flameL?mm.toW(flameL):null;drawWhip(mm,cX,cY,t);drawFlyers(cX,cY,t);drawPool(cX,cY,t);
+ flameW=mm&&flameL?mm.toW(flameL):null;drawWhip(mm,cX,cY,t);if(mlFon&&mm){ctx.imageSmoothingEnabled=false;ctx.drawImage(mlF,0,0,mlF.width*MLD,mlF.height*MLD);ctx.imageSmoothingEnabled=true}drawFlyers(cX,cY,t);drawPool(cX,cY,t);
  if(P.mode==='pinned'){const bx=(P.x+P.w/2)*T-cX,by=(P.y+P.h)*T-cY;ctx.fillStyle=PAT[1];ctx.beginPath();ctx.moveTo(bx-T*.75,by);ctx.quadraticCurveTo(bx-T*.5,by-T*1.25,bx,by-T*1.35);ctx.quadraticCurveTo(bx+T*.55,by-T*1.2,bx+T*.75,by);ctx.closePath();ctx.fill();ctx.fillStyle='rgba(0,0,0,.25)';ctx.fill()}
  drawWorms(cX,cY,t,true);
  if(P.mode==='throw'&&mm){const hw=mm.toW(mm.r.hF||[0,0]),pr=P.pendingRope||P.rope,tt=.6+P.throwT*.97;let hk;
