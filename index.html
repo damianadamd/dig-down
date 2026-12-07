@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:30 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:33 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -696,7 +696,7 @@ function skinMiner(P,dt){
   if(fork&&!out){g.strokeStyle='#d9b08a';g.lineWidth=1;g.beginPath();g.moveTo(fork.r[0],fork.r[1]);g.lineTo(fork.pouch[0],fork.pouch[1]);g.stroke()}}
  g.imageSmoothingEnabled=sm;
  const hc=bp([27,7]),mo=bp([28.5,10.5]);
- return{tip:tp,mouth:mo,hF:armF[1],hB:armB[1],fork:fork&&fork.base,ch}}
+ return{tip:tp,mouth:mo,hF:armF[1],hB:armB[1],fork:fork&&fork.base,ch,kF:legF[0],fF:legF[1],hp:hip}}
 setTimeout(()=>{const b=document.getElementById('skinBtn');if(!b)return;const sync=()=>b.textContent='Look: '+(SKIN.on?'New':'Old');sync();
  b.onclick=()=>{SKIN.on=!SKIN.on;try{localStorage.setItem('digdown.skin',SKIN.on?'1':'0')}catch(e){}sync()}},0);
 
@@ -1563,8 +1563,13 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
   const n=14,bf=P.biteFx||0;pts=[];for(let i=0;i<=n;i++){const u=i/n;let x=up[0]+(A.x-up[0])*u,y=up[1]+(A.y-up[1])*u;y+=Math.sin(u*PI)*Math.min(.9,slack*.6);
    if(bf>0){const nx=-(A.y-up[1])/(d||1),ny=(A.x-up[0])/(d||1),amp=bf*.5*Math.sin(u*PI)*Math.sin(u*14-t*40);x+=nx*amp;y+=ny*amp}pts.push([X(x),Y(y)])}
   const spare=Math.max(0,WTOT-L-.2),tail=[[X(up[0]),Y(up[1])],[X(lo[0]),Y(lo[1])]];const tl=Math.min(2.2,spare+.3),sw=Math.sin(t*2.2)*.1+(P.sw?-P.sw.om*.08:0);
-  if(P.climbing>0&&!P.tether){const cx=P.x+P.w/2+P.face*.06,hipY=P.y+P.h*.58,feetY=P.y+P.h,end=Math.max(feetY+.2,lo[1]+tl);
-   for(let i=1;i<=3;i++){const u=i/3;tail.push([X(lo[0]+(cx-lo[0])*u),Y(lo[1]+(hipY-lo[1])*u)])}for(let i=1;i<=5;i++){const u=i/5;tail.push([X(cx+Math.sin(t*1.8+u*2)*.05*u+sw*u*u),Y(hipY+(end-hipY)*u)])}}
+  if(P.climbing>0&&!P.tether){const F=P.face||1,feetY=P.y+P.h,end=Math.max(feetY+.35,lo[1]+tl);let kn=null,ft=null;try{if(mm.r.kF){kn=mm.toW(mm.r.kF);ft=mm.toW(mm.r.fF)}}catch(e){}
+   if(P.climbWall){// rope runs down the wall in front of his feet
+    const wx=P.x+P.w/2+F*(P.w/2+.06);tail.push([X(wx-F*.02),Y(lo[1]+.25)]);for(let i=1;i<=6;i++){const u=i/6;tail.push([X(wx+Math.sin(t*1.5+u*3)*.015),Y(lo[1]+.25+(end-lo[1]-.25)*u)])}}
+   else{// foot lock: down the front of his body, around the front shin, pinched under the foot
+    const fx=P.x+P.w/2+F*.24,midY=P.y+P.h*.42;tail.push([X(fx),Y(midY)]);
+    if(kn&&ft){tail.push([X(kn[0]+F*.1),Y(kn[1]+.02)]);tail.push([X(ft[0]-F*.02),Y(ft[1]-.08)]);tail.push([X(ft[0]+F*.08),Y(ft[1]+.04)]);const by=Math.max(ft[1]+.4,end);for(let i=1;i<=4;i++){const u=i/4;tail.push([X(ft[0]+F*.06+Math.sin(t*1.8+u*2)*.04*u+sw*u*u),Y(ft[1]+.04+(by-ft[1]-.04)*u)])}}
+    else{for(let i=1;i<=5;i++){const u=i/5;tail.push([X(fx+sw*u*u),Y(midY+(end-midY)*u)])}}}}
   else{for(let i=1;i<=7;i++){const u=i/7;tail.push([X(lo[0]+Math.sin(u*2+t*1.7)*.06*u+sw*u*u*tl),Y(lo[1]+u*Math.min(1.6,tl))])}}
   whipStroke(q,tail,1.2,.8,t);const te=tail[tail.length-1],tp=tail[tail.length-2];q.strokeStyle='#120904';q.lineWidth=3;q.lineCap='butt';q.beginPath();q.moveTo(te[0],te[1]);q.lineTo(te[0]+(te[0]-tp[0])*.6,te[1]+(te[1]-tp[1])*.6);q.stroke();q.strokeStyle='#3e2410';q.lineWidth=1.6;q.stroke();
   P._fists=[[X(lo[0]),Y(lo[1])],[X(up[0]),Y(up[1])]]}
