@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:36 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:41 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -673,11 +673,12 @@ function skinMiner(P,dt){
   const hd=(headA-oA)/d;V.hv+=(-V.ha*190-V.hv*9-hd*1.6+ac*.0002)*d;V.ha+=V.hv*d;V.ha=Math.max(-.35,Math.min(.35,V.ha));
   V.sqv+=(-V.sq*220-V.sqv*13+ac*.00002)*d;V.sq+=V.sqv*d;V.sq=Math.max(-.12,Math.min(.12,V.sq))}
  const sl=P.sling;let fork=null;if(sl){const h=armF[1];fork={base:[h[0],h[1]-3],l:[h[0]-2.2,h[1]-11],r:[h[0]+2.6,h[1]-11]};fork.pouch=sl.drawn?[armB[1][0],armB[1][1]]:[h[0]-3+(sl.snap?Math.sin(sl.snap*PI*3)*(1-sl.snap)*4:0),h[1]-9]}
+ const GR=!!held||!!window.__whipBusy||!!sl||!!P.carry||!!P.grab;
  const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;
  for(const out of [1,0]){
   if(P.pack&&held!=='shovel'&&st.shovel){const pa=-PI/2-.32+P.ln,d=[Math.cos(pa),Math.sin(pa)],o=[ba[0]+2,ba[1]];tool('shovel',[o[0]+d[0]*17,o[1]+d[1]*17],[o[0]-d[0]*22,o[1]-d[1]*22],out)}
   if(!out){
-   skLimb('upper',shB,armB[0],1);skLimb('fore',armB[0],armB[1],1);skFist(armB[1],armB[0],1);
+   skLimb('upper',shB,armB[0],1);skLimb('fore',armB[0],armB[1],1);skFist(armB[1],armB[0],1,GR);
    skLimb('thigh',hip,legB[0],1);skLimb('shin',legB[0],legB[1],1);
    const sq=SKV.sq,br=(P.breath!=null?P.breath*.012:0);
    g.save();g.translate(hip[0],hip[1]);g.rotate(P.ln);g.scale(S,S);g.translate(0,SKV.py/S);g.translate(21-SKH[0],13-SKH[1]);g.rotate(SKV.pa);g.translate(SKH[0]-21,SKH[1]-13);g.drawImage(SKIN.im.pack,-SKH[0],-SKH[1]);g.restore();
@@ -692,20 +693,22 @@ function skinMiner(P,dt){
   if(fork&&!out){g.strokeStyle='#d9b08a';g.lineWidth=1;g.beginPath();g.moveTo(fork.l[0],fork.l[1]);g.lineTo(fork.pouch[0],fork.pouch[1]);g.stroke();
    if(sl.loaded){g.fillStyle='#8a8a90';g.beginPath();g.arc(fork.pouch[0],fork.pouch[1],1.6,0,7);g.fill()}}
   if(fork){const w=out?3.6:1.8,c=out?C.out:'#7a4a24';seg([armF[1][0],armF[1][1]+3],fork.base,w+.4,c);seg(fork.base,fork.l,w,c);seg(fork.base,fork.r,w,c)}
-  if(!out){skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0);skFist(armF[1],armF[0],0)}
+  if(!out){skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0);skFist(armF[1],armF[0],0,GR)}
   if(fork&&!out){g.strokeStyle='#d9b08a';g.lineWidth=1;g.beginPath();g.moveTo(fork.r[0],fork.r[1]);g.lineTo(fork.pouch[0],fork.pouch[1]);g.stroke()}}
  if(window.__ropeOcc){const g0=g,tr=g.getTransform();if(mlF.width!==ml.width||mlF.height!==ml.height){mlF.width=ml.width;mlF.height=ml.height}
   g=mfx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,mlF.width,mlF.height);g.setTransform(tr);g.imageSmoothingEnabled=false;
-  skLimb('thigh',hip,legF[0],0);skLimb('shin',legF[0],legF[1],0);skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0);skFist(armF[1],armF[0],0);g=g0;mlFon=true}
+  skLimb('thigh',hip,legF[0],0);skLimb('shin',legF[0],legF[1],0);skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0);skFist(armF[1],armF[0],0,GR);g=g0;mlFon=true}
  g.imageSmoothingEnabled=sm;
  const hc=bp([27,7]),mo=bp([28.5,10.5]);
  return{tip:tp,mouth:mo,hF:armF[1],hB:armB[1],fork:fork&&fork.base,ch,kF:legF[0],fF:legF[1],hp:hip}}
 setTimeout(()=>{const b=document.getElementById('skinBtn');if(!b)return;const sync=()=>b.textContent='Look: '+(SKIN.on?'New':'Old');sync();
  b.onclick=()=>{SKIN.on=!SKIN.on;try{localStorage.setItem('digdown.skin',SKIN.on?'1':'0')}catch(e){}sync()}},0);
 
-const FIST=['.kkk.','kNNnk','kNnok','knnok','.kkk.'],FPAL={k:'#000',N:'#f1af7a',n:'#da7e59',o:'#b65a3b'},FPALD={k:'#000',N:'#a8785a',n:'#96583e',o:'#7a3e28'};
-function skFist(p,el,dk){const a=Math.atan2(p[1]-el[1],p[0]-el[0])-PI/2,S=SKIN.S,pl=dk?FPALD:FPAL;g.save();g.translate(p[0],p[1]);g.rotate(a);g.scale(S,S);
- for(let y=0;y<5;y++)for(let x=0;x<5;x++){const c=FIST[y][x];if(c==='.')continue;g.fillStyle=pl[c];g.fillRect(x-2.5,y-2,1.02,1.02)}g.restore()}
+const HAND_OPEN=['.kkkkk..','kNNNNnk.','kNNNNnkk','kNNNNnNk','kNoNoNkk','kNoNoNk.','kNkNkNk.','.k.k.k..'],HAND_GRIP=['.kkkkk..','kLoLoLk.','kNoNoNkk','kNoNoNNk','.kkkkkk.'];
+const FPAL={k:'#000',L:'#ffd2a4',N:'#f1af7a',n:'#d98058',o:'#9a4a2e'},FPALD={k:'#000',L:'#b88a66',N:'#a8785a',n:'#8e5238',o:'#5e2e1c'},HCV={};
+function handCv(grip,dk){const key=(grip?'g':'o')+(dk?'d':'l');if(HCV[key])return HCV[key];const sp=grip?HAND_GRIP:HAND_OPEN,pl=dk?FPALD:FPAL,c=document.createElement('canvas');c.width=8;c.height=sp.length;const q=c.getContext('2d');
+ for(let y=0;y<sp.length;y++)for(let x=0;x<sp[y].length;x++){const ch=sp[y][x];if(ch==='.')continue;q.fillStyle=pl[ch];q.fillRect(x,y,1,1)}return HCV[key]=c}
+function skFist(p,el,dk,grip){const a=Math.atan2(p[1]-el[1],p[0]-el[0])-PI/2,S=SKIN.S,c=handCv(grip,dk);g.save();g.translate(p[0],p[1]);g.rotate(a);g.scale(S,S);g.imageSmoothingEnabled=false;g.drawImage(c,-3.5,grip?-2.5:-1.5);g.restore()}
 function skCoil(P,bp,far){if(typeof owned==='undefined'||!owned.includes('whip'))return;const pl=typeof P2!=='undefined';const st=window.__whipBusy;if(st)return;
  const c=bp(far?[23,27]:[28,27.5]);g.save();g.translate(c[0],c[1]+1.5);g.rotate(P.ln*.5);g.scale(1.45,1.45);const col=far?'#4a2e16':'#8a5a30',hi=far?'#5a3a1e':'#b07a44';
  g.lineWidth=far?2.6:3.2;g.strokeStyle='#120a04';for(const r of [4.4,3.2])g.beginPath(),g.ellipse(0,0,r*1.1,r*.85,0,0,7),g.stroke();
@@ -1553,9 +1556,11 @@ function whipStroke(q,pts,w0,w1,t){const n=pts.length-1;if(n<1)return;let acc=0;
  // braid: alternating light/dark ticks along the length
  let d=0,k=0;s0=0;for(let i=0;i<n;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],L=seglen[i]||1e-6,ux=(x1-x0)/L,uy=(y1-y0)/L;while(d<s0+L){const u=d/acc;if(u>.86)break;const f=(d-s0)/L,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f,ww=wAt(u)*.5;
    if(ww>.6){q.fillStyle=k%2?'#9a6a38':'#4a2a12';q.fillRect(Math.round(x),Math.round(y),1,1)}k++;d+=2.5}s0+=L}}
+function wFist(q,x,y,dk){const X=Math.round(x)-2,Y=Math.round(y)-2,A=dk?'#a8785a':'#f1af7a',B=dk?'#8e5238':'#d98058';q.fillStyle='#000';q.fillRect(X+1,Y,3,5);q.fillRect(X,Y+1,5,3);
+ for(let i=0;i<3;i++){q.fillStyle=i%2?B:A;q.fillRect(X+1+i,Y+1,1,3)}}
 function whipHandle(q,h,dir){const [hx,hy]=h,bx=hx-dir[0]*3.5,by=hy-dir[1]*3.5,fx=hx+dir[0]*1.5,fy=hy+dir[1]*1.5;q.lineCap='butt';
  q.strokeStyle='#120904';q.lineWidth=3;q.beginPath();q.moveTo(bx,by);q.lineTo(fx,fy);q.stroke();q.strokeStyle='#3e2410';q.lineWidth=1.6;q.beginPath();q.moveTo(bx,by);q.lineTo(fx,fy);q.stroke();
- const X=Math.round(hx),Y=Math.round(hy);q.fillStyle='#000';q.fillRect(X-2,Y-2,4,4);q.fillStyle='#da7e59';q.fillRect(X-1,Y-1,2,2);q.fillStyle='#f1af7a';q.fillRect(X-1,Y-1,1,1)}
+ wFist(q,hx,hy,0)}
 const SPADE=['kk........','kiSkk.....','kiSSSkk...','killlSSkk.','kiSSsssssk','kiSsskk...','kikk......','kk........'];
 const SPAL={k:'#0e0a08',i:'#4a4e55',r:'#9aa0a8',l:'#eef2f5',S:'#b9c0c8',s:'#7c838c'};
 function spadeAt(q,x,y,ang,embed){q.save();q.translate(Math.round(x),Math.round(y));q.rotate(ang);q.scale(1.1,1.1);q.translate(embed?-7:-2,-4);for(let r=0;r<SPADE.length;r++){const row=SPADE[r];for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.')continue;if(embed&&c>8)continue;q.fillStyle=SPAL[ch];q.fillRect(c,r,1.02,1.02)}}q.restore()}
@@ -1584,7 +1589,7 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
    for(let i=0;i<=n;i++){const u=i/n,ang=phi-lag*Math.pow(u,1.4),l=len*u;let lx=0,ly=0;const st=len/n;for(let j=1;j<=i;j++){const aj=phi-lag*Math.pow(j/n,1.4);lx+=Math.cos(aj)*st;ly+=Math.sin(aj)*st}
     if(w>=.3)ly+=Math.sin(u*PI)*.25*Math.min(1,(w-.3)/.22);pts.push([X(hand[0]+lx*F),Y(hand[1]+ly)])}}}
  if(!pts){return}
- const n=pts.length-1;whipStroke(q,pts,1.5,1,t);const d0=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]],dl=Math.hypot(d0[0],d0[1])||1;if(anchor&&P._fists){for(const f of P._fists){const X0=Math.round(f[0]),Y0=Math.round(f[1]);q.fillStyle='#000';q.fillRect(X0-2,Y0-2,4,4);q.fillStyle='#da7e59';q.fillRect(X0-1,Y0-1,2,2);q.fillStyle='#f1af7a';q.fillRect(X0-1,Y0-1,1,1)}P._fists=null}else whipHandle(q,pts[0],[d0[0]/dl,d0[1]/dl]);
+ const n=pts.length-1;whipStroke(q,pts,1.5,1,t);const d0=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]],dl=Math.hypot(d0[0],d0[1])||1;if(anchor&&P._fists){for(const f of P._fists)wFist(q,f[0],f[1],1);P._fists=null}else whipHandle(q,pts[0],[d0[0]/dl,d0[1]/dl]);
  const e=pts[n],p2=pts[Math.max(0,n-2)],ang=Math.atan2(e[1]-p2[1],e[0]-p2[0]);spadeAt(q,e[0],e[1],ang,embed);
  if(P.crackFx>0&&P.whipT>0){q.strokeStyle=`rgba(255,245,210,${Math.min(1,P.crackFx*10)})`;q.lineWidth=1;q.beginPath();q.arc(e[0],e[1],Math.max(2,(.09-P.crackFx)*90/k*T/30),0,7);q.stroke()}
  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(wlc,0,0,wlc.width*k,wlc.height*k);ctx.imageSmoothingEnabled=sm}
