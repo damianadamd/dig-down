@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:41 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:42 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -708,7 +708,7 @@ const HAND_OPEN=['.kkkkk..','kNNNNnk.','kNNNNnkk','kNNNNnNk','kNoNoNkk','kNoNoNk
 const FPAL={k:'#000',L:'#ffd2a4',N:'#f1af7a',n:'#d98058',o:'#9a4a2e'},FPALD={k:'#000',L:'#b88a66',N:'#a8785a',n:'#8e5238',o:'#5e2e1c'},HCV={};
 function handCv(grip,dk){const key=(grip?'g':'o')+(dk?'d':'l');if(HCV[key])return HCV[key];const sp=grip?HAND_GRIP:HAND_OPEN,pl=dk?FPALD:FPAL,c=document.createElement('canvas');c.width=8;c.height=sp.length;const q=c.getContext('2d');
  for(let y=0;y<sp.length;y++)for(let x=0;x<sp[y].length;x++){const ch=sp[y][x];if(ch==='.')continue;q.fillStyle=pl[ch];q.fillRect(x,y,1,1)}return HCV[key]=c}
-function skFist(p,el,dk,grip){const a=Math.atan2(p[1]-el[1],p[0]-el[0])-PI/2,S=SKIN.S,c=handCv(grip,dk);g.save();g.translate(p[0],p[1]);g.rotate(a);g.scale(S,S);g.imageSmoothingEnabled=false;g.drawImage(c,-3.5,grip?-2.5:-1.5);g.restore()}
+function skFist(p,el,dk,grip){const a=Math.atan2(p[1]-el[1],p[0]-el[0])-PI/2,S=SKIN.S,c=handCv(grip,dk);g.save();g.translate(p[0],p[1]);g.rotate(a);g.scale(S*.72,S*.72);g.imageSmoothingEnabled=false;g.drawImage(c,-3.5,grip?-2.5:-1);g.restore()}
 function skCoil(P,bp,far){if(typeof owned==='undefined'||!owned.includes('whip'))return;const pl=typeof P2!=='undefined';const st=window.__whipBusy;if(st)return;
  const c=bp(far?[23,27]:[28,27.5]);g.save();g.translate(c[0],c[1]+1.5);g.rotate(P.ln*.5);g.scale(1.45,1.45);const col=far?'#4a2e16':'#8a5a30',hi=far?'#5a3a1e':'#b07a44';
  g.lineWidth=far?2.6:3.2;g.strokeStyle='#120a04';for(const r of [4.4,3.2])g.beginPath(),g.ellipse(0,0,r*1.1,r*.85,0,0,7),g.stroke();
