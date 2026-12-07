@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:08 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:10 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1536,15 +1536,15 @@ function swingPose(t){if(P.climbing>0)return climbPose();const P2=base(),s=P.sw,
 const WTOT=4.4;let wlc=null,wlx=null,wTail=[];
 function wLayer(){const k=MLD||2,w=Math.ceil(W/k),h=Math.ceil(H/k);if(!wlc){wlc=document.createElement('canvas');wlx=wlc.getContext('2d')}if(wlc.width!==w||wlc.height!==h){wlc.width=w;wlc.height=h}wlx.setTransform(1,0,0,1,0,0);wlx.clearRect(0,0,w,h);wlx.imageSmoothingEnabled=false;return k}
 function whipStroke(q,pts,w0,w1,t){const n=pts.length-1;if(n<1)return;let acc=0;const seglen=[];for(let i=0;i<n;i++){const l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);seglen.push(l);acc+=l}
- const wAt=u=>u>.9?1:w0+(w1-w0)*u;q.lineCap='round';q.lineJoin='round';
- let s0=0;for(let i=0;i<n;i++){const u=s0/acc;q.strokeStyle='#120904';q.lineWidth=wAt(u)+1.2;q.beginPath();q.moveTo(pts[i][0],pts[i][1]);q.lineTo(pts[i+1][0],pts[i+1][1]);q.stroke();s0+=seglen[i]}
+ const wAt=u=>u>.9?.8:w0+(w1-w0)*u;q.lineCap='round';q.lineJoin='round';
+ let s0=0;for(let i=0;i<n;i++){const u=s0/acc;q.strokeStyle='rgba(18,9,4,.85)';q.lineWidth=wAt(u)+.9;q.beginPath();q.moveTo(pts[i][0],pts[i][1]);q.lineTo(pts[i+1][0],pts[i+1][1]);q.stroke();s0+=seglen[i]}
  s0=0;for(let i=0;i<n;i++){const u=s0/acc;q.strokeStyle=u>.88?'#b8955a':'#6a3e1c';q.lineWidth=wAt(u);q.beginPath();q.moveTo(pts[i][0],pts[i][1]);q.lineTo(pts[i+1][0],pts[i+1][1]);q.stroke();s0+=seglen[i]}
  // braid: alternating light/dark ticks along the length
  let d=0,k=0;s0=0;for(let i=0;i<n;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],L=seglen[i]||1e-6,ux=(x1-x0)/L,uy=(y1-y0)/L;while(d<s0+L){const u=d/acc;if(u>.86)break;const f=(d-s0)/L,x=x0+(x1-x0)*f,y=y0+(y1-y0)*f,ww=wAt(u)*.5;
-   q.fillStyle=k%2?'#a8743e':'#4a2a12';q.fillRect(Math.round(x),Math.round(y),1,1);k++;d+=2}s0+=L}}
-function whipHandle(q,h,dir){const [hx,hy]=h,ex=hx-dir[0]*5.5,ey=hy-dir[1]*5.5;q.lineCap='butt';q.strokeStyle='#120904';q.lineWidth=5;q.beginPath();q.moveTo(ex,ey);q.lineTo(hx+dir[0]*1.5,hy+dir[1]*1.5);q.stroke();
- q.strokeStyle='#4a2c14';q.lineWidth=3;q.beginPath();q.moveTo(ex,ey);q.lineTo(hx+dir[0]*1.5,hy+dir[1]*1.5);q.stroke();q.fillStyle='#8a5a30';for(const f of [.25,.6])q.fillRect(Math.round(ex+(hx-ex)*f)-1,Math.round(ey+(hy-ey)*f)-1,2,2);
- q.fillStyle='#120904';q.fillRect(Math.round(ex)-2,Math.round(ey)-2,4,4);q.fillStyle='#d8b04a';q.fillRect(Math.round(ex)-1,Math.round(ey)-1,2,2)}
+   if(ww>.6){q.fillStyle=k%2?'#9a6a38':'#4a2a12';q.fillRect(Math.round(x),Math.round(y),1,1)}k++;d+=2.5}s0+=L}}
+function whipHandle(q,h,dir){const [hx,hy]=h,bx=hx-dir[0]*3.5,by=hy-dir[1]*3.5,fx=hx+dir[0]*1.5,fy=hy+dir[1]*1.5;q.lineCap='butt';
+ q.strokeStyle='#120904';q.lineWidth=3;q.beginPath();q.moveTo(bx,by);q.lineTo(fx,fy);q.stroke();q.strokeStyle='#3e2410';q.lineWidth=1.6;q.beginPath();q.moveTo(bx,by);q.lineTo(fx,fy);q.stroke();
+ const X=Math.round(hx),Y=Math.round(hy);q.fillStyle='#000';q.fillRect(X-2,Y-2,4,4);q.fillStyle='#da7e59';q.fillRect(X-1,Y-1,2,2);q.fillStyle='#f1af7a';q.fillRect(X-1,Y-1,1,1)}
 const SPADE=['..kkk.......','.kiiik......','kiiiikkkk...','kiriikllSSkk','kiriikSsssSSk','kiiiikkSssk..','.kiiik..kkk..','..kkk........'];
 const SPAL={k:'#0e0a08',i:'#4a4e55',r:'#9aa0a8',l:'#eef2f5',S:'#b9c0c8',s:'#7c838c'};
 function spadeAt(q,x,y,ang,embed){q.save();q.translate(Math.round(x),Math.round(y));q.rotate(ang);q.scale(1.35,1.35);q.translate(embed?-8:-4,-4);for(let r=0;r<SPADE.length;r++){const row=SPADE[r];for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.')continue;if(embed&&c>8)continue;q.fillStyle=SPAL[ch];q.fillRect(c,r,1.02,1.02)}}q.restore()}
@@ -1554,7 +1554,12 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
   const n=16,bf=P.biteFx||0;pts=[];for(let i=0;i<=n;i++){const u=i/n;let x=hand[0]+(A.x-hand[0])*u,y=hand[1]+(A.y-hand[1])*u;y+=Math.sin(u*PI)*Math.min(.9,slack*.6);
    if(bf>0){const nx=-(A.y-hand[1])/(d||1),ny=(A.x-hand[0])/(d||1),amp=bf*.5*Math.sin(u*PI)*Math.sin(u*14-t*40);x+=nx*amp;y+=ny*amp}pts.push([X(x),Y(y)])}
   // spare whip dangles from the hand while climbing
-  const spare=Math.max(0,WTOT-L-.2);if(spare>.15){const tl=Math.min(1.6,spare),m=8,sw=Math.sin(t*2.2)*.12+(P.sw?-P.sw.om*.08:0);const tail=[];for(let i=0;i<=m;i++){const u=i/m;tail.push([X(hand[0]+Math.sin(u*2+t*1.7)*.06*u+sw*u*u*tl),Y(hand[1]+u*tl)])}whipStroke(q,tail,1.4,1,t)}}
+  const spare=Math.max(0,WTOT-L-.2);if(spare>.15){const tl=Math.min(2.2,spare),sw=Math.sin(t*2.2)*.1+(P.sw?-P.sw.om*.08:0),tail=[];
+   if(P.climbing>0){const cx=P.x+P.w/2+P.face*.04,hipY=P.y+P.h*.58,feetY=P.y+P.h,end=feetY+Math.max(.2,tl-(feetY-hand[1]));
+    tail.push([X(hand[0]),Y(hand[1])]);for(let i=1;i<=4;i++){const u=i/4;tail.push([X(hand[0]+(cx-hand[0])*u),Y(hand[1]+(hipY-hand[1])*u)])}
+    for(let i=1;i<=5;i++){const u=i/5;tail.push([X(cx+Math.sin(t*1.8+u*2)*.05*u+sw*u*u),Y(hipY+(end-hipY)*u)])}}
+   else{const m=8;for(let i=0;i<=m;i++){const u=i/m;tail.push([X(hand[0]+Math.sin(u*2+t*1.7)*.06*u+sw*u*u*tl),Y(hand[1]+u*Math.min(1.6,tl))])}}
+   whipStroke(q,tail,1.2,.8,t)}}
  else if(P.whipT>0){const w=P.whipT,dx=Math.cos(P.whipA),dy=Math.sin(P.whipA),Lw=P.whipLen||WL,n=18;pts=[];
   for(let i=0;i<=n;i++){const u=i/n;let x,y;
    if(w<.2){const kk=w/.2;x=hand[0]-P.face*u*1.1*kk+Math.sin(u*4+w*20)*.1*u;y=hand[1]-.25*kk+u*u*1.0-Math.sin(u*PI)*.4*kk}
@@ -1562,7 +1567,7 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
    else{const kk=1-Math.min(1,(w-.32)/.2),l=Lw*kk;x=hand[0]+dx*l*u;y=hand[1]+dy*l*u+Math.sin(u*PI)*.35*(1-kk)+u*u*(1-kk)*.3}
    pts.push([X(x),Y(y)])}}
  if(!pts){return}
- const n=pts.length-1;whipStroke(q,pts,2.4,1,t);const d0=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]],dl=Math.hypot(d0[0],d0[1])||1;whipHandle(q,pts[0],[d0[0]/dl,d0[1]/dl]);
+ const n=pts.length-1;whipStroke(q,pts,1.5,1,t);const d0=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]],dl=Math.hypot(d0[0],d0[1])||1;whipHandle(q,pts[0],[d0[0]/dl,d0[1]/dl]);
  const e=pts[n],p2=pts[Math.max(0,n-2)],ang=Math.atan2(e[1]-p2[1],e[0]-p2[0]);spadeAt(q,e[0],e[1],ang,embed);
  if(P.crackFx>0&&P.whipT>0){q.strokeStyle=`rgba(255,245,210,${Math.min(1,P.crackFx*10)})`;q.lineWidth=1;q.beginPath();q.arc(e[0],e[1],Math.max(2,(.09-P.crackFx)*90/k*T/30),0,7);q.stroke()}
  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(wlc,0,0,wlc.width*k,wlc.height*k);ctx.imageSmoothingEnabled=sm}
