@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 5:54 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 6:06 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -889,6 +889,8 @@ function vibrate(px,py){
   worms.push({mode:'roam',x,y,tx:spot[0],ty:spot[1]+.3,sx:spot[0],sf:spot[1],st:'dig',t:0,hp:1,seg:Array.from({length:10},()=>[x,y]),int:.6,life:14,hurt:0,ex:spot[0],ey:spot[1],dir:1});return}
  for(let k=0;k<14;k++){const a=Math.random()*PI*2,d=3.2+Math.random()*3,x=px+Math.cos(a)*d,y=py+Math.abs(Math.sin(a))*d*.7+.4,cx=Math.floor(x*CS),cy=Math.floor(y*CS);
   if(cx>3&&cx<CW-4&&cy<CH-8&&map[cy*CW+cx]&&mat(map[cy*CW+cx])===1&&!nearAir(x,y,1.1)){SP.wormIntro=1;SP.wormCD=performance.now()+25000;worms.push({mode:'amb',x,y,tx:px,ty:py,st:'dig',t:0,hp:1,seg:Array.from({length:10},()=>[x,y]),int:.4,life:9,hurt:0,ex:x,ey:y,dir:1});return}}}
+function wormNewSpot(w){const g=w.y+.12;for(let k=0;k<24;k++){const nx=w.x+(Math.random()<.5?-1:1)*(1.6+Math.random()*3.4);if(nx<1.3||nx>TW-1.3)continue;const f=floorBelow(nx,g-.3);if(f==null||Math.abs(f-g)>1.6)continue;
+ if(solidT(nx,f-.25)||solidT(nx,f-.7)||solidT(nx-.4,f-.25)||solidT(nx+.4,f-.25))continue;return[nx,f]}return null}
 function wormFloorMove(w,sp,dt){const nx=w.x+w.dir*sp*dt,f=floorBelow(nx,w.y);
  if(f==null||Math.abs(f-.12-w.y)>.45||solidT(nx+w.dir*.12,w.y-.12)){return false}w.x=nx;w.y+=(f-.12-w.y)*Math.min(1,dt*10);return true}
 function wormBlocked(w){const pcx=P.x+P.w/2;return P.blocking&&(Math.sign(w.x-pcx)===P.face||Math.abs(w.x-pcx)<.15)}
@@ -899,7 +901,7 @@ function updWorms(dt){danger=worms.some(w=>w.st==='alert'||w.st==='chase'||w.st=
   if(w.st==='dig'){w.life-=dt;if(w.life<=0){w.st='dead';continue}
    const dx=w.tx-w.x,dy=w.ty-w.y,d=Math.hypot(dx,dy)||1,sp=.55+w.int*.45,wig=Math.sin(w.t*4);
    w.x+=(dx/d*sp-dy/d*wig*.5)*dt;w.y+=(dy/d*sp+dx/d*wig*.5)*dt;
-   if(w.mode==='roam'){w.near=Math.hypot(w.x-w.sx,w.y-w.sf)<1.2;if(d<.3){w.st='warn';w.t=0;w.ex=w.sx;w.ey=w.sf-.05}continue}
+   if(w.mode==='roam'){w.near=Math.hypot(w.x-w.sx,w.y-w.sf)<1.2;if(w.trav&&Math.random()<dt*9){const f=floorBelow(w.x,w.y-.75);if(f!=null&&Math.abs(f-w.y)<1)parts.push({k:3,x:w.x+(Math.random()-.5)*.3,y:f-.02,vx:(Math.random()-.5)*.8,vy:-.4-Math.random()*.8,c:CHIP[1][Math.random()*3|0],l:2.5})}if(d<.3){w.st='warn';w.t=0;w.ex=w.sx;w.ey=w.sf-.05}continue}
    if(d<.4){w.tx=pc[0];w.ty=pc[1]}
    w.near=nearAir(w.x,w.y,.75)&&Math.hypot(pc[0]-w.x,pc[1]-w.y)<9;
    if(w.near&&Math.random()<dt*4)parts.push({k:3,x:w.x+(Math.random()-.5)*.5,y:w.y-.3,vx:(Math.random()-.5),vy:-.5,c:CHIP[1][Math.random()*3|0],l:3});
@@ -909,8 +911,12 @@ function updWorms(dt){danger=worms.some(w=>w.st==='alert'||w.st==='chase'||w.st=
   else if(w.st==='warn'){if(Math.random()<dt*14)parts.push({k:3,x:w.ex+(Math.random()-.5)*.5,y:w.ey-.05,vx:(Math.random()-.5)*1.5,vy:-Math.random(),c:CHIP[1][Math.random()*3|0],l:3});shake=Math.max(shake,w.mode==='roam'?.25:.5);
    if(w.t>1.1){w.t=0;w.x=w.ex;w.y=w.ey;shake=Math.max(shake,1.2);for(let i=0;i<10;i++)parts.push({k:3,x:w.ex+(Math.random()-.5)*.4,y:w.ey,vx:(Math.random()-.5)*3,vy:-Math.random()*3,c:CHIP[1][i%3],l:4});
     if(w.mode==='roam'){w.st='emerge';w.y=w.ey+.3}else{w.st='out';w.wind=1.0}}}
-  else if(w.st==='emerge'){const u=Math.min(1,w.t/.9);w.x=w.ex+Math.sin(w.t*9)*.04;w.y=w.ey+.3-.42*u;if(u>=1){w.st='roam';w.t=0;w.life=26;w.dir=Math.random()<.5?-1:1;w.sx=w.x}}
-  else if(w.st==='roam'){w.life-=dt;if(!wormFloorMove(w,.6,dt)||Math.abs(w.x-w.sx)>3&&Math.sign(w.x-w.sx)===w.dir)w.dir*=-1;
+  else if(w.st==='burrow'){if(Math.random()<dt*18)parts.push({k:3,x:w.bx+(w.dir||1)*.15+(Math.random()-.5)*.35,y:w.by+.1,vx:(Math.random()-.5)*2,vy:-Math.random()*2,c:CHIP[1][Math.random()*3|0],l:3});
+   if(w.t>.9){w.st='dig';w.t=0;w.x=w.bx;w.y=w.by+.6;w.tx=w.sx;w.ty=w.sf+.35;w.int=Math.max(w.int||0,.9);w.life=30;w.near=false;w.mode='roam';w.trav=1}continue}
+  else if(w.st==='emerge'){const u=Math.min(1,w.t/.9);w.x=w.ex+Math.sin(w.t*9)*.04;w.y=w.ey+.3-.42*u;if(u>=1){w.trav=0;w.st='roam';w.t=0;w.life=26;w.dir=Math.random()<.5?-1:1;w.sx=w.x}}
+  else if(w.st==='roam'){w.life-=dt;if(w.bt==null)w.bt=5+Math.random()*7;
+   if(w.pk>0)w.pk-=dt;else{if(!wormFloorMove(w,.6,dt)||Math.abs(w.x-w.sx)>3&&Math.sign(w.x-w.sx)===w.dir)w.dir*=-1;if(Math.random()<dt*.07)w.pk=1+Math.random()*.8}
+   w.bt-=dt;if(w.bt<=0&&!(w.pk>0)){const s=floorBelow(w.x,w.y)!=null&&wormNewSpot(w);if(s){w.st='burrow';w.t=0;w.bx=w.x;w.by=w.y;w.sx=s[0];w.sf=s[1];w.bt=null;continue}w.bt=3}
    w.ignore=Math.max(0,(w.ignore||0)-dt);if(w.kid)w.life=99;if(w.life<=0){w.st='gone';w.t=0;continue}if(!w.kid&&!w.ignore&&wormSees(w)){w.st='alert';w.t=0;w.by=w.y;w.dir=Math.sign(pc[0]-w.x)||1}}
   else if(w.st==='alert'){w.y=w.by-Math.sin(Math.min(1,w.t/.6)*PI)*.32;if(w.t>.65){w.y=w.by;w.st='chase';w.t=0;w.lost=0}}
   else if(w.st==='chase'){w.dir=Math.sign(pc[0]-w.x)||w.dir;const dx=pc[0]-w.x,dy=P.y+P.h-.35-w.y;
@@ -1620,7 +1626,7 @@ function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.sta
  else{const e=eTarget();if(e){const [ox,oy]=whipOrigin(0),[ex,ey]=ePos(e);if(Math.hypot(ex-ox,ey-oy)<=WL+.3){W={a:Math.atan2(ey-oy,ex-ox),low:0};P.whipE=e}}}const a=W.a;P.whipLow=W.low;
  if(Math.abs(Math.cos(a))>.1)P.face=Math.cos(a)>0?1:-1;P.whipA=a;P.whipT=.001;P.whipHit=0;sfx('whoosh')}
 function whipOrigin(low){if(low===undefined)low=P.whipLow;return low?[P.x+P.w/2+P.face*.15,P.y+P.h-.32]:[P.x+P.w/2+P.face*.12,P.y+(P.state==='crouch'?.35:.42)]}
-function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);if(P.whipE&&eAlive(P.whipE)){const [ex,ey]=ePos(P.whipE);P.whipA=Math.atan2(ey-oy,ex-ox)}const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;const tgtUp=P.whipTgt&&P.whipTgt.y<P.y+P.h+.25;
+function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);if(P.whipE&&eAlive(P.whipE)&&!eHidden(P.whipE)){const [ex,ey]=ePos(P.whipE);P.whipA=Math.atan2(ey-oy,ex-ox)}const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;const tgtUp=P.whipTgt&&P.whipTgt.y<P.y+P.h+.25;
  for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;for(let i=0;i<5;i++)parts.push({k:0,x:ox+dx*s,y:oy+dy*s,vx:-dx*2+(Math.random()-.5)*2,vy:-dy*2-Math.random()*2,c:'#ffe7a0',l:.25,r:0,s:.02});break}
  P.whipLen=len;const tx=ox+dx*len,ty=oy+dy*len;sfx('crack');P.crackFx=.09;parts.push({k:1,x:tx,y:ty,vx:0,vy:-.2,s:.18,l:.4});for(let i=0;i<7;i++)parts.push({k:0,x:tx,y:ty,vx:(Math.random()-.5)*4+dx*2,vy:(Math.random()-.5)*4+dy*2,c:i%2?'#fff4d0':'#ffd27a',l:.18,r:0,s:.02});if(P.whipLow)for(let i=0;i<5;i++)parts.push({k:1,x:ox+dx*(.6+i*.4),y:oy+.25,vx:dx*.5,vy:-.3,s:.1,l:.4});
  // swing anchor?
@@ -1639,7 +1645,7 @@ function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(
  // snag an item and pull it in
  for(const it of items){if(it.taken||it.k==='fire'||it.k==='look')continue;const iy=it.y!=null?it.y-.15:floorAt(it.x)-.15;const d=seg(it.x-.3,iy-.35,.6,.6);if(d<0||d<.8)continue;
   it.x=P.x+P.w/2+P.face*.3;if(it.y!=null)it.y=P.y+P.h;sfx('pick');say('Snagged it.',true,true);setTimeout(()=>{if(P.mode==='normal')scavenge()},120);return}}
-function whipPre(){const [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);if(P.whipE&&eAlive(P.whipE)){const [ex,ey]=ePos(P.whipE);P.whipA=Math.atan2(ey-oy,ex-ox)}const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA),R=(dy<-.3||P.whipTgt)?WLU:WL;let len=WL;for(let s=.3;s<=R;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;break}P.whipLen=len}
+function whipPre(){const [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);if(P.whipE&&eAlive(P.whipE)&&!eHidden(P.whipE)){const [ex,ey]=ePos(P.whipE);P.whipA=Math.atan2(ey-oy,ex-ox)}const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA),R=(dy<-.3||P.whipTgt)?WLU:WL;let len=WL;for(let s=.3;s<=R;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;break}P.whipLen=len}
 function whipTick(dt){if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipPre();if(b<.3&&P.whipT>=.3)whipResolve();if(P.whipT>.52)P.whipT=0}
 // --- swinging ---
 function startSwing(a){P.biteFx=.45;{const cx=Math.floor(a.x*CS),cy=Math.floor(a.y*CS);for(let i=0;i<7;i++)parts.push({k:3,x:a.x+(Math.random()-.5)*.15,y:a.y+(Math.random()-.5)*.15,vx:(Math.random()-.5)*2.2,vy:-Math.random()*1.8,c:['#7a4f30','#4a2e1c','#9a6a44'][i%3],l:4});dustAt(a.x,a.y,4)}if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y)+.5)};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
@@ -1778,19 +1784,22 @@ function drawWormSprite(w,cX,cY,t){
  let f=w.face||1;const h=w.seg&&w.seg[0],n=w.seg&&w.seg[1];
  if(['alert','chase','out','lunge'].includes(w.st))f=(P.x+P.w/2)>w.x?1:-1;else if(w.st==='roam'&&w.dir)f=w.dir;else if(h&&n&&Math.abs(h[0]-n[0])>.01)f=h[0]>n[0]?1:-1;w.face=f;
  const id=(w.id||((w.id=Math.random()*10)));let fr=0,rot=0,dy=0,clip=false;
- if(w.st==='roam')fr=Math.floor(t*9+id)%8;
- else if(w.st==='chase')fr=Math.floor(t*14+id)%8;
+ let wave=0;if(w.st==='roam'){if(w.pk>0)fr=8;else{fr=Math.floor(t*9+id)%8;wave=7}}
+ else if(w.st==='burrow'){fr=9;dy=Math.min(1,w.t/.8)*30;clip=true}
+ else if(w.st==='chase'){fr=Math.floor(t*14+id)%8;wave=12}
  else if(w.st==='alert')fr=w.t<.25?8:9;
  else if(w.st==='out')fr=w.t<(w.wind||1)*.35?9:10;
  else if(w.st==='lunge')fr=11;
  else if(w.st==='stun'){fr=0;rot=Math.sin(t*18)*.1}
  else if(w.st==='corpse')fr=12;
  else if(w.st==='emerge'){fr=9;const u=Math.min(1,w.t/.9);dy=(1-u)*30;clip=true}
- const k=Math.max(1,Math.round(1.5*T/UN)),bx=w.x*T-cX,by=(w.y+.12)*T-cY,img=(w.hurt>0&&w.st!=='corpse')?WSP.white:WSP.img;
+ const k=Math.max(1,Math.round(1.5*T/UN)),bx=(w.st==='burrow'?w.bx:w.x)*T-cX,by=((w.st==='burrow'?w.by:w.y)+.12)*T-cY,img=(w.hurt>0&&w.st!=='corpse')?WSP.white:WSP.img;
  ctx.save();const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
  if(clip){ctx.beginPath();ctx.rect(bx-WRM.W*k*2,by-WRM.H*k*2,WRM.W*k*4,WRM.H*k*2);ctx.clip()}
  ctx.translate(Math.round(bx),Math.round(by));ctx.scale(f*k,k);ctx.rotate(rot);ctx.translate(0,dy);
- ctx.drawImage(img,fr*WRM.W,0,WRM.W,WRM.H,-WRM.hx[fr],-WRM.GY,WRM.W,WRM.H);
+ if(!wave)ctx.drawImage(img,fr*WRM.W,0,WRM.W,WRM.H,-WRM.hx[fr],-WRM.GY,WRM.W,WRM.H);
+ else{/* slither: a hump rolls from the tail to the head */const ph=t*wave+id,hx=WRM.hx[fr];for(let sx=0;sx<WRM.W;sx+=2){const d=hx-sx,s=Math.sin(d*.13+ph),hump=s>0?s*s:0,wy=-Math.round(3.6*hump*Math.min(1,Math.max(0,d)/9));
+   ctx.drawImage(img,fr*WRM.W+sx,0,2,WRM.H,-hx+sx,-WRM.GY+wy,2,WRM.H)}}
  ctx.imageSmoothingEnabled=sm;ctx.restore()}
 
 /* ---------- pixel-art tile set (5x5 art pixels per small block) ---------- */
@@ -1913,10 +1922,11 @@ if(/[?&]kid\b/.test(location.search)){const iv=setInterval(()=>{const b=document
 /* ---------- tap to target, rope/ladder placing ---------- */
 let CAM=[0,0],TGT=null,PLACE=null,ETGT=null;
 /* enemy target: tap a worm, spider or bug; every weapon goes for it */
-function eAlive(e){if(!e)return false;const r=e.r;if(e.k==='worm')return worms.includes(r)&&!['dig','warn','gone','corpse','dead'].includes(r.st);if(e.k==='spider')return spiders.includes(r)&&!['corpse','dead'].includes(r.st);return bugs.includes(r)&&r.hp>0}
+function eHidden(e){return e.k==='worm'&&['dig','warn','burrow','emerge'].includes(e.r.st)}
+function eAlive(e){if(!e)return false;const r=e.r;if(e.k==='worm')return worms.includes(r)&&!['gone','corpse','dead'].includes(r.st);if(e.k==='spider')return spiders.includes(r)&&!['corpse','dead'].includes(r.st);return bugs.includes(r)&&r.hp>0}
 function ePos(e){const r=e.r;if(e.k==='worm'){const s=r.seg&&r.seg[3]||[r.x,r.y];return[(r.x+s[0])/2,(r.y+s[1])/2-.3]}if(e.k==='spider')return[r.x,r.y-.08];return[r.x+r.w/2,r.y+r.h/2]}
-function eTarget(){if(ETGT&&!eAlive(ETGT))ETGT=null;return ETGT}
-function enemyAt(x,y){let best=null,bd=.95;const tryE=(k,r)=>{const e={k,r};if(!eAlive(e))return;const [ex,ey]=ePos(e),d=Math.hypot(ex-x,ey-y);if(d<bd){bd=d;best=e}};
+function eTarget(){if(ETGT&&!eAlive(ETGT))ETGT=null;return ETGT&&!eHidden(ETGT)?ETGT:null}
+function enemyAt(x,y){let best=null,bd=.95;const tryE=(k,r)=>{const e={k,r};if(!eAlive(e)||eHidden(e))return;const [ex,ey]=ePos(e),d=Math.hypot(ex-x,ey-y);if(d<bd){bd=d;best=e}};
  for(const w of worms)tryE('worm',w);for(const s of spiders)tryE('spider',s);for(const b of bugs)tryE('bug',b);return best}
 function drawETarget(t,cX,cY){const e=eTarget();if(!e)return;const [x,y]=ePos(e),X=x*T-cX,Y=y*T-cY,R=T*(.55+.05*Math.sin(t*8)),pu=.7+.3*Math.sin(t*6);ctx.save();ctx.strokeStyle=`rgba(255,80,70,${pu})`;ctx.lineWidth=Math.max(2,T*.05);
  ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.stroke();ctx.lineWidth=Math.max(2,T*.04);ctx.beginPath();for(const a of [0,PI/2,PI,PI*1.5]){ctx.moveTo(X+Math.cos(a)*R*.7,Y+Math.sin(a)*R*.7);ctx.lineTo(X+Math.cos(a)*R*1.3,Y+Math.sin(a)*R*1.3)}ctx.stroke();ctx.restore()}
