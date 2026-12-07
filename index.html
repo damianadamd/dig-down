@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:40 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:47 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1468,12 +1468,12 @@ function whipAimCalc(ix,iy,mag){let a,low=0;if(mag>.3){a=Math.round(Math.atan2(i
 function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;let W=whipAimCalc(ix,iy,mag);const tc=TGT&&tgtCheck();P.whipTgt=null;if(tc){W={a:tc.a,low:0};P.whipTgt={x:TGT.x,y:TGT.y}}const a=W.a;P.whipLow=W.low;
  if(Math.abs(Math.cos(a))>.1)P.face=Math.cos(a)>0?1:-1;P.whipA=a;P.whipT=.001;P.whipHit=0;sfx('whoosh')}
 function whipOrigin(low){if(low===undefined)low=P.whipLow;return low?[P.x+P.w/2+P.face*.15,P.y+P.h-.32]:[P.x+P.w/2+P.face*.12,P.y+(P.state==='crouch'?.35:.42)]}
-function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;const tgtUp=P.whipTgt&&P.whipTgt.y<P.y+.3;
+function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;const tgtUp=P.whipTgt&&P.whipTgt.y<P.y+P.h+.25;
  for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;for(let i=0;i<5;i++)parts.push({k:0,x:ox+dx*s,y:oy+dy*s,vx:-dx*2+(Math.random()-.5)*2,vy:-dy*2-Math.random()*2,c:'#ffe7a0',l:.25,r:0,s:.02});break}
  P.whipLen=len;const tx=ox+dx*len,ty=oy+dy*len;sfx('crack');P.crackFx=.09;parts.push({k:1,x:tx,y:ty,vx:0,vy:-.2,s:.18,l:.4});for(let i=0;i<7;i++)parts.push({k:0,x:tx,y:ty,vx:(Math.random()-.5)*4+dx*2,vy:(Math.random()-.5)*4+dy*2,c:i%2?'#fff4d0':'#ffd27a',l:.18,r:0,s:.02});if(P.whipLow)for(let i=0;i<5;i++)parts.push({k:1,x:ox+dx*(.6+i*.4),y:oy+.25,vx:dx*.5,vy:-.3,s:.1,l:.4});
  // swing anchor?
- if(dy<-.3||(tgtUp&&dy<-.05)){let best=null,bd=P.whipTgt?0:.62;for(const a of anchors){if(P.whipTgt&&Math.hypot(a.x-P.whipTgt.x,a.y-P.whipTgt.y)<.45){best=a;break}const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;best=a}}if(best){startSwing(best);return}
-  {let gl=len<WL-.01?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7){const ax=ox+dx*(gl-.06),ay=oy+dy*(gl-.06);if(ay<P.y+(P.whipTgt?.35:.1)){if(hookable(ox+dx*(gl+.05),oy+dy*(gl+.05))){startSwing({x:ax,y:ay,rock:1});return}hookBounce(ax,ay,dx,dy)}}}}
+ if(dy<-.3||tgtUp){let best=null,bd=P.whipTgt?0:.62;for(const a of anchors){if(P.whipTgt&&Math.hypot(a.x-P.whipTgt.x,a.y-P.whipTgt.y)<.45){best=a;break}const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;best=a}}if(best){startSwing(best);return}
+  {let gl=len<WL-.01?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7){const ax=ox+dx*(gl-.06),ay=oy+dy*(gl-.06);if(ay<P.y+(P.whipTgt?P.h+.25:.1)){if(hookable(ox+dx*(gl+.05),oy+dy*(gl+.05))){startSwing({x:ax,y:ay,rock:1});return}hookBounce(ax,ay,dx,dy)}}}}
  const seg=(x,y,w,h)=>{for(let s=.3;s<=len;s+=.1){const px=ox+dx*s,py=oy+dy*s;if(px>x&&px<x+w&&py>y&&py<y+h)return s}return -1};
  let hit=false;
  for(const s of spiders){if(s.st==='corpse'||s.st==='dead'||s.hurt>0)continue;const d=seg(s.x-.32,s.y-.3,.64,.45);if(d<0)continue;hit=true;
@@ -1489,7 +1489,7 @@ function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(
   it.x=P.x+P.w/2+P.face*.3;if(it.y!=null)it.y=P.y+P.h;sfx('pick');say('Snagged it.',true,true);setTimeout(()=>{if(P.mode==='normal')scavenge()},120);return}}
 function whipTick(dt){if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipResolve();if(P.whipT>.52)P.whipT=0}
 // --- swinging ---
-function startSwing(a){if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y))};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
+function startSwing(a){if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y)+.5)};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
 function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}if(P.climbing>0)P.climbing-=dt;
  const pump=Math.abs(ix)>.25?(Math.sign(ix)===Math.sign(s.om)||Math.abs(s.om)<.25?7.5:4):0;s.om+=(-26/s.L*Math.sin(s.th))*dt+Math.sign(ix)*pump*dt*Math.max(.35,Math.cos(s.th));s.om*=Math.pow(.78,dt);
  if(iy>-.25)P.climbLock=0;if(iy<-.4&&!P.climbLock){climbRope(s,1.3*dt);P.climbAnim=(P.climbAnim||0)+dt;if(Math.abs(ix)>.3)P.face=Math.sign(ix);return}
@@ -1552,7 +1552,7 @@ function drawSpadeHead(x,y,ang,embed){const L=T*.26,W=T*.11,X=x*T,Y=y;ctx.save()
 /* tether: whip caught while standing. Walk within reach, hold up to climb (lifts you into a swing), jump to let go */
 function tetherTick(dt,ix,iy,jp){const t=P.tether;if(!t)return;if(P.mode!=='normal'||(jp&&iy>.5)||!solidNear(t.a.x,t.a.y,.32)){P.tether=null;return}
  if(iy>-.25)P.climbLock=0;const up=iy<-.4&&!P.climbLock;if(up)t.L=Math.max(.9,t.L-1.4*dt);const hx=P.x+P.w/2,hy=P.y+.12,d=Math.hypot(hx-t.a.x,hy-t.a.y);
- if(d>t.L+.02){if(!P.ground||up){P.mode='swing';P.sw={a:t.a,L:Math.min(d,t.L+.3),th:Math.atan2(hx-t.a.x,hy-t.a.y),om:0};P.vy=0;P.tether=null;return}
+ if(d>t.L+.02){if(!P.ground||up){{const L=Math.min(d,t.L+.3),th=Math.atan2(hx-t.a.x,hy-t.a.y);P.mode='swing';P.sw={a:t.a,L,th,om:Math.max(-4,Math.min(4,(P.vx*Math.cos(th)-P.vy*Math.sin(th))/L))}}P.vy=0;P.tether=null;return}
   const dx=hx-t.a.x;if(Math.sign(P.vx)===Math.sign(dx)){const back=d-t.L;P.x-=Math.sign(dx)*Math.min(back,.2);P.vx=0}}
  if(d>t.L+1.5)P.tether=null}
 
@@ -1676,7 +1676,7 @@ function buildTiles(){for(const v in VIS){const [k,h]=VIS[v];VPAT[v]=ctx.createP
 let KID=false;
 function kidSetup(){KID=true;for(const it of items)if(['tools','journal','torch','whip'].includes(it.k))it.taken=1;
  P.hasTools=true;addNote('journal');if(!owned.includes('whip'))owned.push('whip');setEquip('whip');P.torch=TBURN();up.pick=3;up.hook=3;P.hp=P.max;kidPit();hud()}
-function kidPit(){const xc=16.5,hw=1.25,fy=66,D=14,x0=Math.round((xc-hw)*CS),x1=Math.round((xc+hw)*CS),RW=9,RH=10;
+function kidPit(){const xc=17.5,hw=2.5,fy=66,D=12,x0=Math.round((xc-hw)*CS),x1=Math.round((xc+hw)*CS),RW=9,RH=10;
  for(let cy=fy-RH-2;cy<=fy+D+3;cy++)for(let cx=x0-RW-2;cx<=x1+RW+2;cx++){const i=cy*CW+cx;hp[i]=0;
   const pit=cx>=x0&&cx<x1&&cy>=fy&&cy<fy+D,room=cx>=x0-RW&&cx<x1+RW&&cy>=fy-RH&&cy<fy;map[i]=(pit||room)?0:(cy>=fy-RH-2&&cy<fy-RH?2:1)}
  P.mode='normal';P.firstFall=false;P.flop=0;P.x=xc-P.w/2;P.y=(fy+D)/CS-P.h-.01;P.topY=P.y;P.vx=P.vy=0;P.state='stand'}
@@ -1694,10 +1694,10 @@ function selectAt(x,y){let cx=Math.floor(x*CS),cy=Math.floor(y*CS);if(TGT&&TGT.c
  if(!solidC(cx,cy)){let best=null,bd=9;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const qx=cx+i,qy=cy+j;if(!solidC(qx,qy))continue;const d=Math.hypot((qx+.5)/CS-x,(qy+.5)/CS-y);if(d<bd){bd=d;best=[qx,qy]}}if(!best){TGT=null;return}[cx,cy]=best}
  TGT={cx,cy,x:(cx+.5)/CS,y:(cy+.5)/CS};sfx('tick')}
 function tgtCheck(){if(!TGT)return null;if(!solidC(TGT.cx,TGT.cy)){TGT=null;return null}
- const [ox,oy]=whipOrigin(0),dx=TGT.x-ox,dy=TGT.y-oy,d=Math.hypot(dx,dy);if(d>10){TGT=null;return null}const ux=dx/d,uy=dy/d,up=uy<-.1&&TGT.y<P.y+.3,reach=up?WLU:WL;
+ const [ox,oy]=whipOrigin(0),dx=TGT.x-ox,dy=TGT.y-oy,d=Math.hypot(dx,dy);if(d>10){TGT=null;return null}const ux=dx/d,uy=dy/d,up=TGT.y<P.y+P.h+.25,reach=up?WLU:WL;
  let hit=null;for(let s=.3;s<=Math.min(d+.3,reach);s+=.04)if(solidT(ox+ux*s,oy+uy*s)){hit=s;break}
  const ok=hit!=null&&((Math.floor((ox+ux*hit)*CS)===TGT.cx&&Math.floor((oy+uy*hit)*CS)===TGT.cy)||Math.abs(hit-d)<.3);
- return{ok,up,grab:ok&&up&&oy+uy*hit<P.y+.35&&hookable(ox+ux*(hit+.03),oy+uy*(hit+.03)),a:Math.atan2(uy,ux),far:d>reach}}
+ return{ok,up,grab:ok&&up&&oy+uy*hit<P.y+P.h+.25&&hookable(ox+ux*(hit+.03),oy+uy*(hit+.03)),a:Math.atan2(uy,ux),far:d>reach}}
 function drawTarget(t,cX,cY){if(!TGT)return;const c=tgtCheck();if(!TGT)return;const cs=T/CS,X=Math.round(TGT.cx*cs-cX)+.5,Y=Math.round(TGT.cy*cs-cY)+.5,s=Math.round(cs)-1,pu=.65+.3*Math.sin(t*6);
  const col=c&&c.ok?(c.up?(c.grab?'140,230,255':'230,110,90'):'255,226,160'):'230,110,90';ctx.save();ctx.fillStyle=`rgba(${col},.25)`;ctx.fillRect(X,Y,s,s);ctx.strokeStyle=`rgba(${col},${pu})`;ctx.lineWidth=Math.max(2,T*.045);ctx.strokeRect(X,Y,s,s);
  const g=Math.max(3,cs*.35),L=cs*.35;ctx.lineWidth=Math.max(2,T*.04);ctx.beginPath();for(const [a,b,dx,dy] of [[X-g,Y-g,1,1],[X+s+g,Y-g,-1,1],[X-g,Y+s+g,1,-1],[X+s+g,Y+s+g,-1,-1]]){ctx.moveTo(a,b+dy*L);ctx.lineTo(a,b);ctx.lineTo(a+dx*L,b)}ctx.stroke();ctx.restore()}
@@ -2011,8 +2011,8 @@ function update(dt){if(KID)kidTick();
  else if(P.mode==='pinned'){const pn=P.pin;P.vx=0;if(jp){pn.mash++;pn.wig=.12;for(let i=0;i<5;i++)crumble(Math.floor((P.x+P.w/2)*CS)+(i%3)-1,Math.floor(P.y*CS),1,1);if(pn.mash>=4){P.pin=null;P.mode='normal';P.inv=.8;P.vy=-4;P.load=0;say('Free!',true);burst(P.x+P.w/2,P.y,1,14)}}
   if(P.pin){pn.wig-=dt;pn.tick-=dt;pn.t+=dt;if(pn.tick<=0){pn.tick=2;hurt(1)}grav()}}
  else if(P.mode==='trans'){P.transT+=dt*1.6;if(P.transT>=CLIPS[P.trans.clip].len){P.mode='normal';setDims(P.trans.to);hud()}}
- else if(P.mode==='hang'){P.hangT+=dt;if(iy>.6){P.mode='normal';P.ledge=null;P.vy=1}else if(P.hangT>.25&&(jp||iy<-.5||Math.sign(ix)===P.face)){P.mode='pull';P.pullT=0}}
- else if(P.mode==='pull'){P.pullT+=dt;if(P.pullT>=1.05){const L=P.ledge;P.x=L.destX;P.y=L.top-P.h-.002;P.mode='normal';P.ledge=null;P.vy=0;dustAt(P.x+P.w/2,L.top,4)}}
+ else if(P.mode==='hang'){P.hangT+=dt;if(iy>.6){P.mode='normal';P.ledge=null;P.vy=1}else if(P.hangT>.25&&(jp||iy<-.5||Math.sign(ix)===P.face)){P.mode='pull';P.pullT=0;P.ledge.sx=P.x;P.ledge.sy=P.y}}
+ else if(P.mode==='pull'){P.pullT+=dt;{const L=P.ledge,u=Math.min(1,P.pullT/1.05),e=u*u*(3-2*u);if(L.sy!=null){P.y=L.sy+(L.top-P.h-.002-L.sy)*e;P.x=L.sx+(L.destX-L.sx)*Math.max(0,(u-.55)/.45)}}if(P.pullT>=1.05){const L=P.ledge;P.x=L.destX;P.y=L.top-P.h-.002;P.mode='normal';P.ledge=null;P.vy=0;dustAt(P.x+P.w/2,L.top,4)}}
  else if(P.mode==='throw'){P.throwT+=dt;if(P.throwT>=.85&&P.pendingRope){ropes.push(P.pendingRope);P.rope=P.pendingRope;dustAt(P.pendingRope.x,P.pendingRope.top,6);P.pendingRope=null}
   if(P.throwT>=1.3){P.mode='rope';P.climbD=0;P.x=P.rope.x-P.w/2}}
  else if(P.mode==='swing'){if(I.whip){I.whip=false;swingRelease()}else swingTick(dt,ix,iy,jp)}
