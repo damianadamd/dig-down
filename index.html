@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:30 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:38 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1490,7 +1490,7 @@ function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(
 function whipTick(dt){if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipResolve();if(P.whipT>.52)P.whipT=0}
 // --- swinging ---
 function startSwing(a){if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y))};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
-function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}
+function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}if(P.climbing>0)P.climbing-=dt;
  const pump=Math.abs(ix)>.25?(Math.sign(ix)===Math.sign(s.om)||Math.abs(s.om)<.25?7.5:4):0;s.om+=(-26/s.L*Math.sin(s.th))*dt+Math.sign(ix)*pump*dt*Math.max(.35,Math.cos(s.th));s.om*=Math.pow(.78,dt);
  if(iy>-.25)P.climbLock=0;if(iy<-.4&&!P.climbLock){climbRope(s,1.3*dt);P.climbAnim=(P.climbAnim||0)+dt;if(Math.abs(ix)>.3)P.face=Math.sign(ix);return}
  const nth=s.th+s.om*dt,hx=s.a.x+s.L*Math.sin(nth),hy=s.a.y+s.L*Math.cos(nth),nx=hx-P.w/2,ny=hy-.12;
@@ -1505,7 +1505,9 @@ function swingKick(){const s=P.sw;const wr=!canFit(P.x+.14,P.y,P.w,P.h),wl=!canF
 function whipPose(t,a){const P2=base(),lx=Math.abs(Math.cos(a)),ly=Math.sin(a),sh=[0,-50];let hf;
  if(t<.2){const u=t/.2;hf=[-4-6*u,-58-16*u+ly*4]}else if(t<.3){const u=(t-.2)/.1;hf=[lerp(-10,lx*24,u),lerp(-74,sh[1]+ly*24,u)]}else{const u=Math.min(1,(t-.3)/.22);hf=[lerp(lx*24,8,u),lerp(sh[1]+ly*24,-36,u)]}
  if(P.whipLow){hf=[hf[0],t>=.2&&t<.42?hf[1]+22:hf[1]+6]}P2.hF=hf;P2.hB=[-4,-34];if(P.whipLow&&t>.16){P2.hip=[0,-24];P2.ln=.34;P2.fF=[11,0];P2.fB=[-10,0];P2.look=.35;return P2}P2.ln=t<.2?-.08:t<.35?.16:.06;P2.look=ly*.5;P2.fF=[9,0];P2.fB=[-9,0];P2.hip=[0,-32];return P2}
-function swingPose(t){const P2=base(),s=P.sw,k=Math.sin(t*2);P2.hF=[3,-82];P2.hB=[-1,-80];P2.hip=[0,-33];P2.ln=s?-s.th*.35:0;P2.fF=[4+k*2,1];P2.fB=[-3-k*2,-3];P2.look=-.3;return P2}
+function climbPose(){const P2=base(),ph=P.climbPh||0,hand=o=>{const u=((ph+o)%1+1)%1;return u<.62?-87+u/.62*20:-67-(u-.62)/.38*20},s=Math.sin(ph*2*PI);
+ P2.hF=[4,hand(0)];P2.hB=[1,hand(.5)];P2.hip=[-3,-36+Math.abs(s)*2.5];P2.ln=.14+s*.03;P2.fF=[10,-9-Math.max(0,s)*13];P2.fB=[8,-7-Math.max(0,-s)*13];P2.look=-.45;return P2}
+function swingPose(t){if(P.climbing>0)return climbPose();const P2=base(),s=P.sw,k=Math.sin(t*2);P2.hF=[3,-82];P2.hB=[-1,-80];P2.hip=[0,-33];P2.ln=s?-s.th*.35:0;P2.fF=[4+k*2,1];P2.fB=[-3-k*2,-3];P2.look=-.3;return P2}
 // --- drawing the whip ---
 function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0,-40])}catch(e){return}const X=x=>x*T-cX,Y=y=>y*T-cY;
  let pts=null;
@@ -1565,10 +1567,11 @@ function ledgeFor(a){const acx=Math.floor(a.x*CS),acy=Math.floor(a.y*CS);let bes
 function tryMantle(a,snap){const L=ledgeFor(a);if(!L||Math.hypot(P.x-L.hx,P.y-L.hy)>(snap||.12))return false;
  P.x=L.hx;P.y=L.hy;P.face=L.dir;P.sw=null;P.tether=null;P.mode='hang';P.hangT=0;P.vx=P.vy=0;P.ledge={top:L.top,wallX:L.wx,destX:L.x0};dustAt(L.wx,L.top,3);sfx('grunt');return true}
 /* hand-over-hand climb up the whip; slides along walls instead of swinging into them */
-function climbRope(s,step){const L=ledgeFor(s.a),n=Math.ceil(step/.04),dy=step/n;
+function climbRope(s,step){const L=ledgeFor(s.a),n=Math.ceil(step/.04),dy=step/n,y0=P.y;
  for(let i=0;i<n;i++){const tx=L&&P.y<s.a.y+.2?L.hx:s.a.x-P.w/2,mx=Math.max(-.035,Math.min(.035,tx-P.x));if(canFit(P.x+mx,P.y,P.w,P.h))P.x+=mx;
   const lim=L&&Math.abs(P.x+P.w/2-(L.hx+P.w/2))<.6?L.hy:s.a.y+.35-.12;if(P.y-dy<lim){P.y=Math.max(lim,P.y-dy);break}
   if(canFit(P.x,P.y-dy,P.w,P.h))P.y-=dy;else{let moved=false;for(const sx of [.04,-.04,.08,-.08]){if(canFit(P.x+sx,P.y-dy,P.w,P.h)){P.x+=sx;P.y-=dy;moved=true;break}}if(!moved)break}}
+ P.climbPh=(P.climbPh||0)+Math.max(0,y0-P.y)*1.7;P.climbing=.18;
  const hx=P.x+P.w/2,hy=P.y+.12;s.L=Math.max(.3,Math.hypot(hx-s.a.x,hy-s.a.y));s.th=Math.atan2(hx-s.a.x,hy-s.a.y);s.om*=.5;
  return tryMantle(s.a)}
 
