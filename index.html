@@ -116,7 +116,7 @@ body *{font-style:normal!important}
 <div class="ov" id="intro">
   <div class="card">
     <h1>Dig Down</h1><span class="orn">✦ ✦ ✦</span>
-    <p>Your father went into the jungle chasing a story about treasure beneath the earth, and never came back. You followed his trail. It ended at a hole.</p>
+    <p>Your father went into the jungle to dig for a treasure under the earth. Then his letters stopped. You followed his trail. It ended at a hole.</p>
     <ul>
       <li><b>Left thumb:</b> walk, push all the way to run. It also aims your digging.</li>
       <li><b>Dig:</b> tap for one swing, hold to keep digging. Points where the stick points: sideways, down, up or diagonal. Nothing to dig? It swings at bugs.</li>
@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 9:43 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 9:33 AM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -745,12 +745,12 @@ function buildStart(){
  for(let cy=50;cy<top+3;cy++)for(let cx=1;cx<3;cx++)map[cy*CW+cx]=1;
  const gf=flo(32);for(let cx=32;cx<=33;cx++){for(let cy=gf-2;cy<gf;cy++)map[cy*CW+cx]=0;for(let cy=gf;cy<top+3;cy++)map[cy*CW+cx]=1}
  for(let cx=34;cx<=41;cx++){const f=gf+(cx>38?1:0);for(let cy=49;cy<f;cy++)map[cy*CW+cx]=0;for(let cy=f;cy<top+3;cy++)map[cy*CW+cx]=1}
- for(let cy=gf-3;cy<gf;cy++)map[cy*CW+42]=11;map[(gf+1)*CW+39]=11;map[(gf+1)*CW+40]=11;
+ for(let cx=42;cx<=47;cx++)for(let cy=48;cy<=gf+1;cy++)map[cy*CW+cx]=15;map[(gf+2)*CW+36]=11;map[(gf+2)*CW+37]=11;map[(gf+2)*CW+39]=11;map[(gf+2)*CW+40]=11;
  for(let k=0;k<4;k++)map[(gf+k)*CW+35+k%2]=10;
  for(let cx=4;cx<=30;cx++){const f=flo(cx);if(hsh(cx,f)%5===0&&(cx<15||cx>30))map[(f+1)*CW+cx]=10}
  wat=new Float32Array(CW*CH);const PD=[1,2,3,4,5,6,6,6,6,5,4,3,2,1];for(let cx=16;cx<=29;cx++){const d=PD[cx-16];for(let cy=57;cy<57+d;cy++){map[cy*CW+cx]=0;wat[cy*CW+cx]=1}}
  WB={x0:15,x1:30,y0:55,y1:64};SP.waves=[];SP.bub=[];
- SP.land=7.5;SP.tools=4.75;SP.skel=3.75;SP.torch=2.85;SP.drip=8.75;SP.fire=1.95;SP.mush=10.35;SP.alcove=12.6;
+ SP.land=7.5;SP.tools=4.75;SP.skel=3.75;SP.torch=2.85;SP.drip=8.75;SP.fire=1.95;SP.mush=10.35;SP.alcove=12.6;SP.pile=11.75;SP.lamp=12.45;SP.boot=13.05;SP.drag=13.75;SP.skelL=0;SP.lampL=0;
  SP.dripY=ceil(27)/CS+.02;SP.floorY=floorAt(7.5);SP.fireLit=false;SP.introT=0;SP.hint=0;
  items=[{k:'tools',x:SP.tools},{k:'journal',x:SP.skel+.1},{k:'torch',x:SP.torch},{k:'mush',x:SP.mush+.1,n:4},{k:'whip',x:SP.skel+.5}];pickedSh=new Set();torches=[];drips=[];worms=[];
  motes=Array.from({length:26},(_,i)=>({x:7.5+(Math.random()-.5)*1.6,y:Math.random()*SP.floorY,v:.05+Math.random()*.12,p:Math.random()*9}))}
@@ -769,30 +769,35 @@ function torchTick(dt){
  if(P.torch>0){const was=P.torch;P.torch-=dt;if(was>TBURN()*.2&&P.torch<=TBURN()*.2)say('Your torch is burning low...');
   if(P.torch<=0){P.torch=0;if(room({stick:1}))inv.stick++;if(inv.torch>0){inv.torch--;P.torch=TBURN();say('Your torch burned out. You light a fresh one and keep the old stick.',true)}else say('Your torch burned out. The stick is still good. It just needs a new wrap.',true);hud()}}
  for(const o of torches)o.fuel-=dt;torches=torches.filter(o=>o.fuel>0);
- if(!SP.ashMsg&&P.torch>0&&Math.abs(P.x+P.w/2-SP.fire)<1.1&&P.y>15&&P.y<19){SP.ashMsg=1;say('Cold ashes. Whoever camped here never got out.',true)}}
+ if(!SP.ashMsg&&P.torch>0&&Math.abs(P.x+P.w/2-SP.fire)<1.1&&P.y>15&&P.y<19){SP.ashMsg=1;say('Cold ashes. Nobody has sat at this fire for days.',true)}}
 
 /* ---------- pickups at the skeleton ---------- */
 function scavTarget(){if(P.mode!=='normal'||!P.ground||P.state==='prone')return null;const cx=P.x+P.w/2;
  {let best=null,bd=.75;for(const it of items){if(it.taken)continue;const d=Math.abs(it.x-cx);if(d<bd&&(it.y==null||Math.abs(it.y-(P.y+P.h))<.9)){bd=d;best=it}}if(best)return best}
  if(cx<1.7&&P.y>14&&P.y<19.5)return{k:'look',id:'tally',x:1.4};
  if(Math.abs(cx-SP.skel)<.7&&P.y>14&&P.y<19.5)return{k:'look',id:'skel',x:SP.skel};
+ if(Math.abs(cx-SP.lamp)<.45&&P.y>14&&P.y<20)return{k:'look',id:'lamp',x:SP.lamp};
+ if(cx>SP.boot-.3&&cx<14.2&&P.y>14&&P.y<20)return{k:'look',id:'drag',x:SP.drag};
  if(Math.abs(SP.fire-cx)<1.1&&P.y>14&&P.y<19.5&&(!SP.fireLit&&P.torch>0||SP.fireLit&&inv.rmeat>0))return{k:'fire',x:SP.fire};
  const fx=Math.floor(cx*CS),fy=Math.floor((P.y+P.h)*CS)-1;for(let dy=-1;dy<=1;dy++)for(let dx=-3;dx<=3;dx++)if(isShroom(fx+dx,fy+dy))return{k:'mush',x:(fx+dx+.5)/CS,n:1,cell:(fy+dy)*CW+fx+dx};return null}
 function checkItems(){}
 function scavenge(){const it=scavTarget();if(!it){if(P.mode==='normal')say(lookLine(),true);return}
- if(it.k==='look'&&it.id==='skel'){say(SP.skelL?'Rest easy, Dad. I will finish it.':"His coat. His boots. I'd know them anywhere.",true);SP.skelL=1;return}
+ if(it.k==='look'&&it.id==='skel'){say(SP.skelL?"He meant to come back to it. I'm going to find him.":"Dad's bedroll, still laid out. The blanket is stone cold.",true);SP.skelL=1;return}
+ if(it.k==='look'&&it.id==='lamp'){say(SP.lampL?'He would never have left it behind. Not by choice.':"Dad's lantern, lying on its side. The glass is cracked and the oil has run out into the dirt.",true);SP.lampL=1;return}
+ if(it.k==='look'&&it.id==='drag'){say('One boot. Two heel marks dragged through the dirt. They stop at this wall, and the dirt in it is loose. Someone filled it back in.',true);sonNote('drag');return}
  if(it.k==='look'){const n=NOTES[it.id];say(n.p.join(' '),true);if(addNote(it.id))setTimeout(()=>say('Added to your notes.'),3200);return}
  if(it.k==='mush'&&!room({mush:it.n})||it.k==='worm'&&!room({rmeat:1,slime:2})||it.k==='loot'&&!room({[it.key]:it.n})||it.k==='spider'&&!room({silk:2})){bagFull();return}
  P.mode='grab';P.grab={it,t:0};P.vx=0;P.face=Math.sign(it.x-(P.x+P.w/2))||P.face}
-function grabTick(dt){const G=P.grab,it=G.it,dur=it.k==='tools'?1.45:it.k==='mush'?.7:it.k==='fire'?1.4:1.0;G.t+=dt;
+function grabTick(dt){const G=P.grab,it=G.it,dur=it.k==='chest'?1.5:it.k==='tools'?1.45:it.k==='mush'?.7:it.k==='fire'?1.4:1.0;G.t+=dt;
  if(G.t>=dur){it.taken=1;P.mode='normal';P.grab=null;sfx('pick');
   if(it.k==='mush'){if(it.cell!==undefined)pickedSh.add(it.cell);inv.mush+=it.n;found([[it.n,'glow mushroom']])}
   if(it.k==='spider'){it.s.st='dead';const n=1+(Math.random()<.5?1:0);inv.silk+=n;found([[n,'spider silk']])}
   if(it.k==='worm'){it.w.st='dead';inv.rmeat++;const sl=1+(Math.random()<.4?1:0);inv.slime+=sl;found([[1,'raw worm meat'],[sl,'worm slime']])}
   if(it.k==='fire'){it.taken=0;if(!SP.fireLit){SP.fireLit=true;sonNote('fire');say('You light the old campfire with your torch. Warm, at last.',true)}else if(inv.rmeat>0){const n=inv.rmeat;inv.rmeat=0;inv.cmeat+=n;sonNote('cooked');say(`Cooked ${n} worm meat.`,true)}}
+  if(it.k==='chest')openChest();
   if(it.k==='tools'){P.hasTools=true;found([[1,"Dad's shovel"]])}
   if(it.k==='whip'){if(!owned.includes('whip'))owned.push('whip');setEquip('whip');found([[1,"Dad's whip"]]);setTimeout(()=>say('Tap the item button to crack it. Hold the button to switch tools.',true,true),2600)}
-  if(it.k==='journal'){addNote('journal');say("Dad's journal. His handwriting... still neat, right to the end.",true);setTimeout(()=>{if(!paused)openBag('notes','journal')},900);setTimeout(()=>sonNote('found'),1600)}
+  if(it.k==='journal'){addNote('journal');say("Dad's journal, left open on his bedroll. The last page stops halfway through a word.",true);setTimeout(()=>{if(!paused)openBag('notes','journal')},900);setTimeout(()=>sonNote('found'),1600)}
   if(it.k==='loot'){inv[it.key]+=it.n;found([[it.n,ITEM[it.key].n.toLowerCase()]])}
   if(it.k==='torch'){P.torch=TBURN();found([[1,'torch (lit)']])}
   hud()}}
@@ -876,7 +881,7 @@ function drawStart(cX,cY,t){const u=T/UN,X=x=>x*T-cX,Y=y=>y*T-cY;
  // roots hanging from the ceiling
  ctx.strokeStyle='#3a2414';ctx.lineWidth=Math.max(1,T*.035);for(const [rx,l] of [[3.2,1.3],[3.6,.8],[4.1,1.6],[5.0,.9],[11.2,1.1],[11.5,.7]]){const top=(()=>{const cx=Math.floor(rx*CS);for(let cy=44;cy>20;cy--)if(solidC(cx,cy))return(cy+1)/CS;return 15})();ctx.beginPath();ctx.moveTo(X(rx),Y(top));ctx.quadraticCurveTo(X(rx+.08*Math.sin(t*.8+rx)),Y(top+l*.6),X(rx-.05),Y(top+l));ctx.stroke()}
  // tally marks on the left wall
- const tx=X(1.08),ty=Y(17.3);ctx.strokeStyle='rgba(200,190,175,.7)';ctx.lineWidth=Math.max(1,T*.03);ctx.beginPath();for(let gI=0;gI<3;gI++){for(let i=0;i<4;i++){ctx.moveTo(tx+(gI*.32+i*.06)*T,ty);ctx.lineTo(tx+(gI*.32+i*.06)*T,ty+.25*T)}ctx.moveTo(tx+(gI*.32-.02)*T,ty+.2*T);ctx.lineTo(tx+(gI*.32+.22)*T,ty+.05*T)}ctx.stroke();
+ const tx=X(1.08),ty=Y(17.3);ctx.strokeStyle='rgba(200,190,175,.7)';ctx.lineWidth=Math.max(1,T*.03);ctx.beginPath();for(let gI=0;gI<4;gI++){const gx=(gI%2)*.34,gy=(gI>>1)*.36;for(let i=0;i<4;i++){ctx.moveTo(tx+(gx+i*.06)*T,ty+gy*T);ctx.lineTo(tx+(gx+i*.06)*T,ty+(gy+.25)*T)}ctx.moveTo(tx+(gx-.02)*T,ty+(gy+.2)*T);ctx.lineTo(tx+(gx+.22)*T,ty+(gy+.05)*T)}for(let i=0;i<3;i++){ctx.moveTo(tx+i*.06*T,ty+.72*T);ctx.lineTo(tx+i*.06*T,ty+(i<2?.97:.84)*T)}ctx.stroke();drawCamp(cX,cY,t);
  // puddle
  if(false){const pf=floorAt(SP.drip);ctx.fillStyle='rgba(70,120,160,.75)';ctx.beginPath();ctx.ellipse(X(SP.drip),Y(pf)-1,.42*T,.06*T,0,0,7);ctx.fill()}
  // stalactite
@@ -885,14 +890,14 @@ function drawStart(cX,cY,t){const u=T/UN,X=x=>x*T-cX,Y=y=>y*T-cY;
  // fire pit (camp)
  const ff=floorAt(SP.fire),fx=X(SP.fire),fy=Y(ff);for(let i=0;i<7;i++){const a=PI+i/6*PI;ctx.fillStyle=i%2?'#4c4a48':'#66625e';ctx.beginPath();ctx.ellipse(fx+Math.cos(a)*11*u,fy-2*u,3.4*u,2.6*u,0,0,7);ctx.fill()}
  ctx.fillStyle=SP.fireLit?'#4a2e18':'#2e2420';ctx.save();ctx.translate(fx,fy-3*u);ctx.rotate(.35);ctx.fillRect(-9*u,-1.8*u,18*u,3.6*u);ctx.rotate(-.7);ctx.fillRect(-9*u,-1.8*u,18*u,3.6*u);ctx.restore();
- // skeleton, his pack, the tools and the torch makings
- const sf=floorAt(SP.skel),sx=X(SP.skel-.55),sy=Y(sf);ctx.save();ctx.translate(sx,sy);ctx.scale(u,u);
- for(const out of [1,0]){const c=out?'#140c10':'#e6dcc4',w=out?2.6:0,s2=(a,b,lw)=>cseg(a,b,lw+w,c);
-  s2([0,-4],[22,-4],3.4);for(let i=0;i<4;i++)s2([4+i*4,-8],[4+i*4,-1],1.6);s2([22,-4],[34,-2.5],2.4);s2([34,-2.5],[46,-1.6],2.2);s2([22,-4],[32,-6.5],2.4);s2([32,-6.5],[44,-3],2.2);s2([6,-6],[2,-14],2.2);s2([2,-14],[14,-12],2);
-  ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(-6,-6,out?7.6:6.4,out?6.4:5.2,-.2,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(-2,-1.5,out?4.4:3.2,out?2.8:1.8,0,0,7);ctx.fill()}
- ctx.fillStyle='#2a1c14';ctx.beginPath();ctx.arc(-8,-7,1.6,0,7);ctx.fill();ctx.beginPath();ctx.arc(-4,-7.5,1.4,0,7);ctx.fill();
- const pk=items[1];if(pk&&!pk.taken){ctx.fillStyle='#0c0809';ctx.fillRect(9,-6,13,6);ctx.fillStyle='#4a2a22';ctx.fillRect(10,-5,11,4);ctx.fillStyle='#d9cfb6';ctx.fillRect(10,-2,11,1);ctx.fillStyle='#8e1b24';ctx.fillRect(18,-5,1,4)}
- ctx.restore();
+ // Dad's bedroll, with his journal lying on it
+ {const sf=floorAt(SP.skel),sx=X(SP.skel-.75),sy=Y(sf);ctx.save();ctx.translate(sx,sy);ctx.scale(u,u);
+  ctx.fillStyle='#140c10';ctx.fillRect(-1,-6,62,6);ctx.fillStyle='#6b6a3e';ctx.fillRect(0,-5,60,4);ctx.fillStyle='#8a8850';ctx.fillRect(0,-5,60,1.4);ctx.fillStyle='#4e4d2e';for(let i=0;i<6;i++)ctx.fillRect(6+i*10,-5,1.2,4);
+  ctx.fillStyle='#140c10';ctx.beginPath();ctx.ellipse(-3,-6.5,8.5,7.5,0,0,7);ctx.fill();ctx.fillStyle='#7a2f26';ctx.beginPath();ctx.ellipse(-3,-6.5,7,6,0,0,7);ctx.fill();ctx.strokeStyle='#a8483a';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(-3,-6.5,3.4,0,7);ctx.stroke();
+  ctx.fillStyle='#140c10';ctx.fillRect(22,-9,26,5);ctx.fillStyle='#a03a2e';ctx.fillRect(23,-8,24,3);ctx.fillStyle='#c25a48';ctx.fillRect(23,-8,24,1);
+  const pk=items[1];if(pk&&!pk.taken){ctx.fillStyle='#0c0809';ctx.fillRect(9,-10,13,5);ctx.fillStyle='#4a2a22';ctx.fillRect(10,-9,11,3);ctx.fillStyle='#d9cfb6';ctx.fillRect(10,-7,11,1);ctx.fillStyle='#8e1b24';ctx.fillRect(18,-9,1,3)}
+  const wp=items[4];if(wp&&!wp.taken){ctx.strokeStyle='#140c10';ctx.lineWidth=3.4;ctx.beginPath();ctx.ellipse(52,-8,5,3.2,0,0,7);ctx.stroke();ctx.strokeStyle='#8a5a30';ctx.lineWidth=1.8;ctx.beginPath();ctx.ellipse(52,-8,5,3.2,0,0,7);ctx.stroke()}
+  ctx.restore()}
  const it0=items[0];if(it0&&!it0.taken||(P.mode==='grab'&&P.grab.it===it0)){const gt=P.mode==='grab'&&P.grab.it===it0?P.grab.t:0,tf=floorAt(SP.tools);ctx.save();ctx.translate(X(SP.tools-.4),Y(tf));ctx.scale(u,u);g=ctx;
   for(const out of [1,0]){if(gt<.6)tool('shovel',[2,-3],[34,-4],out)}g=mctx;ctx.restore()}
  const it2=items[2];if(it2&&!it2.taken){const tf=floorAt(SP.torch);ctx.save();ctx.translate(X(SP.torch-.25),Y(tf));ctx.scale(u,u);cseg([0,-2],[20,-3],3.4,'#140c10');cseg([0,-2],[20,-3],2,'#8a5a30');ctx.fillStyle='#b8ab92';ctx.beginPath();ctx.ellipse(24,-3,4,2.6,.3,0,7);ctx.fill();ctx.fillStyle='#140c10';ctx.fillRect(-9,-9,7,9);ctx.fillStyle='#b07a3a';ctx.fillRect(-8,-8,5,7);ctx.fillStyle='#e0c080';ctx.fillRect(-7,-7,1.5,3);ctx.restore()}
@@ -979,6 +984,25 @@ function drawPool(cX,cY,t){if(WB.x1<WB.x0)return;const c=T/CS,X=x=>x*T-cX,Y=y=>y
  if(ripple>0){const sy=surfaceAt(SP.drip,18,21);if(sy!=null){ctx.strokeStyle=`rgba(210,240,255,${ripple*.7})`;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(X(SP.drip),Y(sy),(.5-ripple*.45)*T,(.06-ripple*.05)*T,0,0,7);ctx.stroke()}}}
 
 function found(list){const txt='Found '+list.map(([n,k])=>k.startsWith('Dad')?k:`${n} ${k}`).join(', ')+'.';say(txt,true,true)}
+
+/* ---------- Dad's camp: props, spoil heaps, the broken ladder, signs of a struggle ---------- */
+function drawCamp(cX,cY,t){const u=T/UN,X=x=>x*T-cX,Y=y=>y*T-cY,O='#140c08',W1='#5a3a20',W2='#7a5230',W3='#96683e';
+ // broken ladder in the shaft Dad dug
+ {const lx=6.62,w=.36,y1=9.6;for(const [c,lw] of [[O,.11],[W2,.06]]){ctx.strokeStyle=c;ctx.lineWidth=T*lw;ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(X(lx),Y(-1));ctx.lineTo(X(lx),Y(y1));ctx.moveTo(X(lx+w),Y(-1));ctx.lineTo(X(lx+w),Y(y1-.7));ctx.lineTo(X(lx+w+.12),Y(y1-.2));
+   for(let y=.3;y<y1-.4;y+=.42){ctx.moveTo(X(lx),Y(y));ctx.lineTo(X(lx+w),Y(y))}ctx.moveTo(X(lx),Y(y1-.15));ctx.lineTo(X(lx+w*.6),Y(y1+.1));ctx.stroke()}}
+ // timber props holding the roof
+ for(const px of [2.45,4.3,10.1]){const cx=Math.floor(px*CS);let fy=null,top=null;for(let cy=44;cy<70;cy++)if(solidC(cx,cy)&&!solidC(cx,cy-1)){fy=cy/CS;break}if(fy==null)continue;for(let cy=Math.floor(fy*CS)-1;cy>20;cy--)if(solidC(cx,cy)){top=(cy+1)/CS;break}if(top==null||fy-top<1.2||fy-top>7)continue;
+  const x=X(px),y0=Y(top),y1=Y(fy),pw=T*.13;ctx.fillStyle=O;ctx.fillRect(x-pw/2-1.5,y0,pw+3,y1-y0);ctx.fillStyle=W1;ctx.fillRect(x-pw/2,y0,pw,y1-y0);ctx.fillStyle=W2;ctx.fillRect(x-pw/2,y0,pw*.4,y1-y0);
+  ctx.fillStyle=O;ctx.fillRect(x-T*.5-1.5,y0-1.5,T+3,T*.13+3);ctx.fillStyle=W2;ctx.fillRect(x-T*.5,y0,T,T*.13);ctx.fillStyle=W3;ctx.fillRect(x-T*.5,y0,T,T*.04);
+  for(const d of [-1,1]){ctx.strokeStyle=O;ctx.lineWidth=T*.1;ctx.beginPath();ctx.moveTo(x,y0+T*.55);ctx.lineTo(x+d*T*.36,y0+T*.14);ctx.stroke();ctx.strokeStyle=W1;ctx.lineWidth=T*.055;ctx.stroke()}}
+ // spoil heap, dropped lantern, a single boot, drag marks to the filled-in wall
+ if(X(SP.pile)>-T*3&&X(SP.pile)<W+T*3){
+  const pf=floorAt(SP.pile);for(const [dx,rw,rh,c] of [[0,.62,.34,'#4a3220'],[.42,.42,.22,'#5a3e28'],[-.4,.36,.18,'#3e2a1a']]){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(X(SP.pile+dx),Y(pf),rw*T,rh*T,0,PI,0);ctx.fill()}
+  ctx.fillStyle='#7a5a3c';for(let i=0;i<9;i++){const a=hsh(i,77)%100/100,b=hsh(i,91)%100/100;ctx.fillRect(X(SP.pile-.45+a*.9),Y(pf)-(.04+b*.2*(1-Math.abs(a-.5)*1.6))*T,T*.035,T*.03)}
+  const lf=floorAt(SP.lamp),lx=X(SP.lamp),ly=Y(lf);ctx.save();ctx.translate(lx,ly-3.2*u);ctx.rotate(1.35);ctx.scale(u,u);ctx.fillStyle=O;ctx.fillRect(-4.5,-8,9,15);ctx.fillStyle='#6a6e74';ctx.fillRect(-3.5,-7,7,3);ctx.fillRect(-3.5,4,7,2);ctx.fillStyle='#8fb0b8';ctx.fillRect(-2.5,-4,5,8);ctx.fillStyle='#2a3a40';ctx.fillRect(-.5,-4,1,5);ctx.fillRect(-2.5,0,3,1);ctx.strokeStyle=O;ctx.lineWidth=2.2;ctx.beginPath();ctx.arc(0,-9,3.2,PI,0);ctx.stroke();ctx.restore();
+  ctx.fillStyle='rgba(30,22,10,.55)';ctx.beginPath();ctx.ellipse(lx+7*u,ly-.3*u,7*u,1.4*u,0,0,7);ctx.fill();
+  const bf=floorAt(SP.boot),bx=X(SP.boot),by=Y(bf);ctx.save();ctx.translate(bx,by);ctx.scale(u,u);ctx.fillStyle=O;ctx.fillRect(-1,-9,15,9);ctx.fillRect(-9,-4.5,10,4.5);ctx.fillStyle='#4a2418';ctx.fillRect(0,-8,13,7);ctx.fillStyle='#6a3a22';ctx.fillRect(-8,-3.5,9,2.5);ctx.fillRect(0,-8,3,7);ctx.fillStyle='#22120c';ctx.fillRect(-8,-1.2,21,1.2);ctx.restore();
+  ctx.strokeStyle='rgba(18,10,6,.6)';ctx.lineWidth=Math.max(1.5,T*.045);for(const o of [0,.13]){ctx.beginPath();for(let x=SP.lamp+.35;x<=14.02;x+=.12){const y=floorAt(Math.min(13.95,x));if(!y)continue;const yy=Y(y)-1-Math.sin(x*9+o*40)*1.2;if(x===SP.lamp+.35)ctx.moveTo(X(x),yy-o*T*.25);else ctx.lineTo(X(x),yy-o*T*.25)}ctx.stroke()}}}
 
 /* ---------- backpack inventory + notes ---------- */
 const ITEM={
@@ -1331,24 +1355,31 @@ function drawSpiderEyes(cX,cY,t){ctx.globalCompositeOperation='lighter';for(cons
 
 /* ---------- story: father's journal, son's notes, map, opening ---------- */
 NOTES.journal={t:"Dad's journal",p:[
- "<b>Dry season.</b> The river people won't go past the old stone markers. They say the jungle out there swallows men. Get some rum in them and the story changes: lights under the earth, metal that sings, a cave that breathes warm air in the cold months. Something old is down there. Something that isn't from here.",
- "<b>Day 1.</b> Found the hole, hidden in the ferns. Deeper than any well I've ever seen. I got too close and the edge gave way. The pool at the bottom saved my neck but not my ankle. My rope doesn't reach a third of the way up. Fine. Down was the plan anyway.",
- "<b>Day 6.</b> The ground shakes when I dig. I thought it was settling. It isn't. Something came out of the wall today and took a mouthful of my leg before I got the shovel into it.",
- "<b>Day 11.</b> They come when I dig. They come when I don't. Rationing the oil.",
- "<b>Last page.</b> Son. If it's you reading this, and I think it will be, because you never could leave well enough alone, I'm sorry. Don't waste your strength on the climb. Dig quiet. Keep a wall at your back. And go deeper than I did. It's down there. I know it is. Tell your mother I kept the picture."]};
-NOTES.tally={t:'Marks on the wall',p:["Dad's tally. Fifteen days, scratched in fives.",'The last line stops halfway down.']};
+ "<b>Dry season.</b> The river people won't go past the old stone markers. They say the jungle out there swallows men. Get some rum in them and the story changes: lights under the earth, metal that sings, a cave that breathes warm air in the cold months. Something old is down there. I mean to dig for it.",
+ "<b>Day 1.</b> Broke ground inside the ring of stones. The first few metres come up soft as cake. Rigged a ladder down the shaft as I went. If the stories are even half true, I'll be home before the rains.",
+ "<b>Day 6.</b> The shaft broke through into a hollow with a pool at the bottom. Made my camp in it. Timbered the roof, cleared the rubble, built a fire ring. The water is good once it's boiled. A man could live down here.",
+ "<b>Day 9.</b> Something came out of the wall while I was digging and took a mouthful of my boot. A worm, thick as my arm. They feel the shovel through the ground. What I've learned: they rear up before they strike. Step back, let it miss, then hit the head. Cooked over the fire they are very nearly food.",
+ "<b>Day 14.</b> Found marks cut into a seam of old stone. Cut with tools. One mark keeps repeating: a box with a line through it. I worked out where it points. Forty-odd metres down, well east of the shaft. I've put an X on my map. Somebody buried something there on purpose.",
+ "<b>Day 17.</b> Whispers last night. I told myself it was the water. Water doesn't stop when you hold your breath.",
+ "<b>Day 20.</b> My shovel was not where I left it. And the ladder has been cut. Not broken. Cut, clean through, above where I can reach. I am not alone down here. I don't think I have been for some time.",
+ "<b>Day 23.</b> They're in the east tunnel. I can hear them breathing. Not worms. They stand upright. If anyone finds this book: the X is real. Go quietly. Keep your light close, and whatever you do, don't trust the dar"]};
+NOTES.tally={t:'Marks on the wall',p:["Dad's tally. Twenty-three days, scratched in fives.",'The last mark is only half cut.']};
 const SON={
- found:['Found him',"Three weeks of chasing his trail through that jungle, and I find him at the bottom of a hole. His boots. His coat. His shovel by his hand. Fifteen days he lasted down here. I keep thinking: if I'd left a week sooner. I'm keeping his book. His last page says go deeper, so I'm going deeper."],
- fire:['His fire',"Lit Dad's old campfire. Strange how much better a dark place feels with a fire going. Like he's sitting across from me."],
- worm:['Worms',"Something burst out of the dirt and went for me. A worm, but thick as my arm, with a mouth like a drain. Dad wrote about these. Digging brings them. Note to self: when the ground shakes, step back."],
+ found:['His camp',"Three weeks on his trail, and it ends in a hole in the ground. His hole. He dug it. His bedroll is here. His shovel, his whip, his book. No Dad. The last page stops in the middle of a word, and somebody cut the ladder. He isn't dead. I'd know. Somebody took him, and the only way to follow is down."],
+ fire:['His fire',"Lit Dad's campfire. He'd stacked the wood himself. It caught first try, like it had been waiting for him."],
+ drag:['Drag marks',"Two heel marks in the dirt, the kind a man leaves when he's pulled backwards. They stop dead at a wall of loose fill. Whoever took him went out this way and closed it up behind them."],
+ worm:['Worms',"Something burst out of the dirt and went for me. A worm, thick as my arm, with a mouth like a drain. Dad wrote about these. Digging brings them. When it rears up, step back."],
  wormkill:['First kill',"Killed one. It's mostly slime and gristle, but meat is meat. Cook it first."],
  cooked:['Supper',"Cooked worm over Dad's fire. Tastes like burnt rubber and river mud. I ate all of it."],
  spider:['Spiders',"Red eyes on the ceiling, and then it was on the ground and coming. Spiders down here are the size of a dinner plate. They drop on a thread when you walk under them. Look up before you walk under anything."],
  web:['Webs',"Webs strung right across the tunnel. Sticky as tar. One good swing of the shovel tears them."],
- hurtfall:['Bad fall',"Fell further than I meant to. Everything hurts. Dad's ankle makes more sense now."],
- d10:['10 metres',"Ten metres under the cave floor. It's colder already, and quieter. My own breathing sounds loud."],
- d25:['25 metres',"Twenty-five metres. The dirt is giving way to stone in places. The shovel won't touch it. Dad needed a pick, and so do I."],
- d50:['50 metres',"Fifty metres down. Further than Dad got, I think. I don't know whether to feel proud or sick."],
+ hurtfall:['Bad fall',"Fell further than I meant to. Everything hurts."],
+ d10:['10 metres',"Ten metres under Dad's camp. It's colder already, and quieter. My own breathing sounds loud."],
+ d25:['25 metres',"Twenty-five metres. The dirt is giving way to stone in places. The shovel won't touch it."],
+ vault:['The X',"This is the place Dad marked. A block of fitted stone, sunk in the dirt like a tooth. No door. The shovel skids off it. But stone this old always has a crack somewhere. I'll dig around it until I find one."],
+ nest:['The nest',"Found the way in, through the roof. Should have looked before I dropped. The whole room is webbed over, and it is full of them."],
+ chest:['The chest',"A chest banded in black iron, older than anything up top. Inside: a pick head of grey metal that hasn't rusted, and a single coin. The face on the coin isn't a man's. The pick head slid onto Dad's shovel handle like it was made for it. It goes through stone."],
+ d50:['50 metres',"Fifty metres down. Deeper than Dad's map goes. No sign of him. No sign of them either, and that's worse."],
  d100:['100 metres',"A hundred metres. I keep hearing water somewhere I can't find, and sometimes something that sounds like a hammer. That can't be right."],
  d200:['200 metres',"Two hundred metres. I've stopped counting the days. The stone is warm to the touch here."]};
 let sonN=0;
@@ -1374,7 +1405,7 @@ function drawMap(){const cv=$('mapCv');if(!cv)return;const W2=cv.clientWidth,H2=
  m.fillStyle='rgba(231,227,216,.55)';m.font='11px '+getComputedStyle(document.body).getPropertyValue('--cap');m.textAlign='right';
  for(let d=0;d<=TH-FLOOR;d+=10){const yy=oy+(FLOOR+d)*CS*s;if(yy<8||yy>H2-4)continue;m.fillRect(36,yy,4,1);m.fillText(d+'m',33,yy+4)}
  const mk=(x,y,c,r,txt)=>{const X2=ox+x*CS*s,Y2=oy+y*CS*s;m.fillStyle='#000';m.beginPath();m.arc(X2,Y2,r+1.5,0,7);m.fill();m.fillStyle=c;m.beginPath();m.arc(X2,Y2,r,0,7);m.fill();if(txt){m.textAlign='left';m.fillStyle='#e7e3d8';m.fillText(txt,X2+r+4,Y2+4)}};
- mk(SP.skel+.2,floorAt(SP.skel)-.1,'#e7e3d8',3.5,'Dad');if(SP.fireLit)mk(SP.fire,floorAt(SP.fire)-.1,'#e07a2a',3.5,'Fire');
+ mk(SP.skel+.2,floorAt(SP.skel)-.1,'#e7e3d8',3.5,'Camp');if(VAULT&&notes.includes('journal')){const X2=ox+VAULT.mx*CS*s,Y2=oy+VAULT.my*CS*s,r=7;m.lineCap='round';for(const [c,w] of [['#000',5],[VAULT.open?'#8a8f96':'#c8322e',2.6]]){m.strokeStyle=c;m.lineWidth=w;m.beginPath();m.moveTo(X2-r,Y2-r);m.lineTo(X2+r,Y2+r);m.moveTo(X2+r,Y2-r);m.lineTo(X2-r,Y2+r);m.stroke()}m.textAlign='left';m.fillStyle='#e7e3d8';m.fillText(VAULT.open?'Chest (opened)':"Dad's X",X2+r+5,Y2+4);m.lineWidth=1}if(SP.fireLit)mk(SP.fire,floorAt(SP.fire)-.1,'#e07a2a',3.5,'Fire');
  for(const o of torches)if(seen[Math.floor(o.y)*TW+Math.floor(o.x)])mk(o.x,o.y-.1,'#f0b050',2.5);
  for(const id of notes){const n=NOTES[id];if(n.son&&n.x!=null)mk(n.x,n.y-.2,'#a7afb9',2.5)}
  mk(P.x+P.w/2,P.y+P.h*.5,'#d23a40',4.5,'You')}
@@ -1391,33 +1422,51 @@ let lastDepthNote=0;
 function storyTick(dt){mapTick(dt);const dm=Math.max(0,Math.floor(P.y+P.h)-FLOOR);for(const d of [10,25,50,100,200])if(dm>=d&&lastDepthNote<d){lastDepthNote=d;sonNote('d'+d)}
  if(!SP.sawWorm&&worms.some(w=>(w.st==='out'||w.st==='emerge'||w.st==='roam'||w.st==='chase')&&Math.hypot(w.x-P.x,w.y-P.y)<6)){SP.sawWorm=1;setTimeout(()=>sonNote('worm'),2500)}
  if(!SP.sawSpider&&spiders.some(s=>(s.st==='drop'||s.st==='hunt'||s.st==='tell')&&Math.hypot(s.x-P.x,s.y-P.y)<7)){SP.sawSpider=1;setTimeout(()=>sonNote('spider'),3000)}
- if(!SP.sawWeb&&P.webT>0){SP.sawWeb=1;sonNote('web')}}
+ if(!SP.sawWeb&&P.webT>0){SP.sawWeb=1;sonNote('web')}
+ if(VAULT&&!KID){const cx=P.x+P.w/2,fy=P.y+P.h;if(!VAULT.near&&Math.hypot(cx-VAULT.x,fy-VAULT.y)<5.5){VAULT.near=1;sonNote('vault')}if(!VAULT.in&&cx>VAULT.x0&&cx<VAULT.x1&&fy>VAULT.y0&&fy<=VAULT.y+.1){VAULT.in=1;setTimeout(()=>sonNote('nest'),2500)}}}
 
-/* --- opening scene --- */
+/* --- opening scene: silhouettes at dusk --- */
+function silFrames(){if(silFrames.c)return silFrames.c;if(typeof FRM==='undefined'||!FRok)return null;const mk=f=>{const c=document.createElement('canvas');c.width=f.img.width;c.height=f.img.height;const q=c.getContext('2d');q.drawImage(f.img,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='#07040a';q.fillRect(0,0,c.width,c.height);return c};
+ return silFrames.c={walk:mk(FRM.walk),idle:mk(FRM.idle)}}
 function playOpening(done){const ov=$('opening'),cv=$('openCv'),c=cv.getContext('2d'),cap=$('openCap');ov.hidden=false;let t0=performance.now(),fin=false;
- const caps=[[.3,"They told me Dad walked into the jungle three weeks ago, chasing a story."],[4.2,"Treasure under the earth, the river people said. Lights in the deep rock."],[8.1,"Nobody went after him. So I did."],[11.8,"His trail ended at a ring of old stones..."],[15.4,"...and then the ground was gone."]];
- const tr=[];for(let i=0;i<46;i++)tr.push([Math.random(),.35+Math.random()*.5,Math.random()]);const ff=[];for(let i=0;i<40;i++)ff.push([Math.random(),Math.random()*.7+.2,Math.random()*9]);
+ const caps=[[.3,"Dad wrote home every week. Then the letters stopped."],[4.2,"The river people said he had gone into the jungle to dig. Chasing a story about treasure under the earth."],[8.6,"Nobody would go after him. So I did."],[11.9,"I found his dig at dusk. No fire. No Dad."],[15.3,"Then I found his shaft. The hard way."]];
+ const R=mulberry(7),tr=[];for(let i=0;i<54;i++)tr.push([R(),.3+R()*.6,R(),R()]);const ff=[];for(let i=0;i<34;i++)ff.push([R(),R()*.6+.25,R()*9]);const vines=[];for(let i=0;i<16;i++)vines.push([R(),.12+R()*.3,R()*9]);
  const end=()=>{if(fin)return;fin=true;ov.classList.add('out');setTimeout(()=>{ov.hidden=true;ov.classList.remove('out');done()},700)};$('openSkip').onclick=end;
- function fr(){if(fin)return;const W2=cv.clientWidth,H2=cv.clientHeight;if(cv.width!==W2){cv.width=W2;cv.height=H2}const t=(performance.now()-t0)/1000;
-  const sk=c.createLinearGradient(0,0,0,H2);sk.addColorStop(0,'#0b0c18');sk.addColorStop(.55,'#2a1a2c');sk.addColorStop(.8,'#5a2a22');sk.addColorStop(1,'#140a0a');c.fillStyle=sk;c.fillRect(0,0,W2,H2);
-  c.fillStyle='rgba(240,225,200,.85)';c.beginPath();c.arc(W2*.78,H2*.22,Math.min(W2,H2)*.07,0,7);c.fill();c.fillStyle='rgba(240,225,200,.08)';c.beginPath();c.arc(W2*.78,H2*.22,Math.min(W2,H2)*.16,0,7);c.fill();
-  const gy=H2*.74,walk=Math.min(t,15.6),px=W2*.06+walk*W2*.036,hole=W2*.62;
-  for(const [L,col,sp] of [[.55,'#120d14',.15],[.75,'#0a080c',.35]])for(const q of tr){if(q[2]>L+.25||q[2]<L-.25)continue;const x=((q[0]*1.4-t*.004*sp)%1.4)*W2,h=H2*q[1]*L;c.fillStyle=col;c.fillRect(x-2,gy-h,4+q[1]*4,h);
-   for(let k=0;k<5;k++){const a=k/5*PI*2+q[0];c.beginPath();c.ellipse(x+Math.cos(a)*h*.18,gy-h+Math.sin(a)*h*.05,h*.22,h*.05,a,0,7);c.fill()}}
-  c.fillStyle='#050405';c.fillRect(0,gy,W2,H2-gy);
-  const op=t>14.9?Math.min(1,(t-14.9)/.4):0;if(op>0){c.fillStyle='#000';c.beginPath();c.ellipse(hole,gy+4,W2*.07*op,H2*.02*op,0,0,7);c.fill()}
-  for(const x0 of [.3,.45,.58,.7,.85]){c.fillStyle='#030203';for(let k=0;k<7;k++){c.beginPath();c.ellipse(W2*x0+k*7-20,gy,6,22+Math.sin(k*3+x0*9)*8,(k-3)*.25,0,7);c.fill()}}
-  for(const s of [.52,.74]){c.fillStyle='#16141a';c.fillRect(W2*s,gy-H2*.06,W2*.018,H2*.06)}
-  let fy=0;if(t>15.6)fy=Math.pow(t-15.6,2)*H2*1.4;const bx=Math.min(px,hole),by=gy+fy;
-  if(by<H2+80){c.save();c.translate(bx,by);c.fillStyle='#000';const st=Math.sin(t*6)*(t<15.6?1:0),hs=H2*.11;
-   c.fillRect(-hs*.09,-hs*.85,hs*.18,hs*.45);c.beginPath();c.arc(0,-hs*.94,hs*.1,0,7);c.fill();c.fillRect(-hs*.22,-hs*.8,hs*.13,hs*.32);
-   c.lineWidth=hs*.07;c.strokeStyle='#000';c.lineCap='round';c.beginPath();c.moveTo(0,-hs*.42);c.lineTo(st*hs*.18,-.02*hs);c.moveTo(0,-hs*.42);c.lineTo(-st*hs*.18,-.02*hs);c.moveTo(0,-hs*.78);c.lineTo(hs*.12+st*-hs*.08,-hs*.48);c.stroke();
-   if(t<15.6){c.fillStyle='rgba(255,190,90,.9)';c.beginPath();c.arc(hs*.14+st*-hs*.08,-hs*.46,hs*.035,0,7);c.fill();const g=c.createRadialGradient(hs*.14,-hs*.46,0,hs*.14,-hs*.46,hs*.9);g.addColorStop(0,'rgba(255,170,80,.25)');g.addColorStop(1,'rgba(255,170,80,0)');c.fillStyle=g;c.fillRect(-hs,-hs*1.4,hs*2,hs*2)}
+ const TF=15.5;
+ function tree(x,gy,h,col,lean){c.fillStyle=col;c.beginPath();c.moveTo(x-h*.035,gy);c.quadraticCurveTo(x+lean*h*.2,gy-h*.5,x+lean*h*.1-h*.02,gy-h);c.lineTo(x+lean*h*.1+h*.02,gy-h);c.quadraticCurveTo(x+lean*h*.2+h*.03,gy-h*.5,x+h*.04,gy);c.fill();
+  const tx=x+lean*h*.1,ty=gy-h;for(let k=0;k<7;k++){const a=-PI*.95+k/6*PI*.9,l=h*.34;c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(tx+Math.cos(a)*l*.7,ty+Math.sin(a)*l*.9-h*.08,tx+Math.cos(a)*l,ty+Math.sin(a)*l*.3+h*.1);c.quadraticCurveTo(tx+Math.cos(a)*l*.6,ty+Math.sin(a)*l*.5,tx,ty);c.fill()}}
+ function fr(){if(fin)return;const dp=Math.min(2,devicePixelRatio||1),W2=cv.clientWidth,H2=cv.clientHeight;if(cv.width!==W2*dp){cv.width=W2*dp;cv.height=H2*dp}c.setTransform(dp,0,0,dp,0,0);const t=(performance.now()-t0)/1000;
+  const gy=H2*.76,sk=c.createLinearGradient(0,0,0,gy);sk.addColorStop(0,'#140c26');sk.addColorStop(.38,'#3c1a3e');sk.addColorStop(.68,'#a03c36');sk.addColorStop(.88,'#e8873c');sk.addColorStop(1,'#f6c468');c.fillStyle=sk;c.fillRect(0,0,W2,H2);
+  const sx=W2*.3,sy=gy-H2*.03-t*H2*.004,sr=Math.min(W2,H2)*.2;const sg=c.createRadialGradient(sx,sy,sr*.2,sx,sy,sr*3);sg.addColorStop(0,'rgba(255,230,160,.55)');sg.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=sg;c.fillRect(0,0,W2,gy);c.fillStyle='#ffe9a8';c.beginPath();c.arc(sx,sy,sr,0,7);c.fill();
+  c.fillStyle='rgba(60,24,50,.55)';for(let i=0;i<5;i++){c.beginPath();c.ellipse(W2*(.1+i*.24)+Math.sin(i*5)*30-t*2,H2*(.2+((i*37)%20)/100),W2*.13,H2*.016,0,0,7);c.fill()}
+  // far hills and three layers of jungle
+  c.fillStyle='#5a2440';c.beginPath();c.moveTo(0,gy);for(let x=0;x<=W2;x+=W2/40)c.lineTo(x,gy-H2*.12-Math.sin(x/W2*7+1)*H2*.05-Math.sin(x/W2*23)*H2*.015);c.lineTo(W2,gy);c.fill();
+  for(const [L,col,sp,hs] of [[0,'#3a1634',.25,.42],[1,'#200c20',.6,.6],[2,'#0d050e',1.1,.85]])for(const q of tr){if(Math.floor(q[2]*3)!==L)continue;const x=((q[0]*1.5-t*.006*sp)%1.5+1.5)%1.5*W2-W2*.2;if(L===2&&x>W2*.5&&x<W2*.95)continue;tree(x,gy+2,H2*q[1]*hs,col,(q[3]-.5)*1.4)}
+  // Dad's dig: winch frame over the shaft, crates, a tent
+  const hole=W2*.66,hw=W2*.05,K='#07040a';c.strokeStyle=K;c.lineCap='round';c.lineWidth=Math.max(3,H2*.014);const th=H2*.3;c.beginPath();c.moveTo(hole-hw*1.5,gy);c.lineTo(hole,gy-th);c.lineTo(hole+hw*1.5,gy);c.moveTo(hole+hw*.4,gy);c.lineTo(hole,gy-th);c.stroke();
+  c.lineWidth=Math.max(1.5,H2*.005);c.beginPath();c.moveTo(hole,gy-th);c.lineTo(hole+Math.sin(t*1.3)*3,gy-th*.42);c.stroke();c.fillStyle=K;c.fillRect(hole-H2*.02+Math.sin(t*1.3)*3,gy-th*.42,H2*.04,H2*.035);c.beginPath();c.arc(hole,gy-th,H2*.014,0,7);c.fill();
+  c.fillRect(W2*.755,gy-H2*.06,H2*.075,H2*.06);c.fillRect(W2*.755+H2*.085,gy-H2*.04,H2*.055,H2*.04);c.fillRect(W2*.755+H2*.012,gy-H2*.105,H2*.05,H2*.045);
+  c.beginPath();c.moveTo(W2*.84,gy);c.lineTo(W2*.89,gy-H2*.15);c.lineTo(W2*.955,gy);c.fill();c.lineWidth=Math.max(1.5,H2*.006);c.beginPath();c.moveTo(W2*.89,gy-H2*.15);c.lineTo(W2*.985,gy);c.stroke();
+  for(const sxn of [.59,.735]){c.fillRect(W2*sxn,gy-H2*.055,W2*.013,H2*.055);c.beginPath();c.arc(W2*sxn+W2*.0065,gy-H2*.055,W2*.0065,PI,0);c.fill()}
+  // ground, lit along its edge by the last of the sun
+  const brk=t>TF-.25?Math.min(1,(t-(TF-.25))/.35):0;c.fillStyle=K;c.fillRect(0,gy,W2,H2-gy);c.strokeStyle='rgba(255,170,90,.55)';c.lineWidth=1.5;c.beginPath();c.moveTo(0,gy);c.lineTo(hole-hw*brk,gy);c.moveTo(hole+hw*brk,gy);c.lineTo(W2,gy);c.stroke();
+  if(brk>0){const hg=c.createLinearGradient(0,gy,0,gy+H2*.2);hg.addColorStop(0,'#2a1220');hg.addColorStop(1,'#07040a');c.fillStyle=hg;c.beginPath();c.moveTo(hole-hw*brk,gy);c.lineTo(hole+hw*brk,gy);c.lineTo(hole+hw*.7*brk,H2);c.lineTo(hole-hw*.7*brk,H2);c.fill();
+   c.fillStyle=K;for(let i=0;i<7;i++){const a=i/7;c.fillRect(hole-hw+a*hw*2,gy+Math.pow(Math.max(0,t-TF+.2),2)*H2*(.6+a)+i*3,4+i%3*2,4+i%2*3)}}
+  c.fillStyle=K;for(let i=0;i<60;i++){const x=(i/60+((i*13)%7)/400)*W2;if(Math.abs(x-hole)<hw*1.1)continue;c.beginPath();c.moveTo(x-3,gy+1);c.quadraticCurveTo(x+Math.sin(t*1.5+i)*2,gy-8-(i*7%9),x+2+Math.sin(t*1.5+i)*3,gy-12-(i*5%11));c.quadraticCurveTo(x+2,gy-5,x+4,gy+1);c.fill()}
+  // the son
+  const S=silFrames(),stopX=hole-hw*.15,x0=W2*.04,sp=(stopX-x0)/14.2,px=Math.min(stopX,x0+t*sp),walking=t*sp+x0<stopX,sc=H2*.3/64;let fy=0,rot=0;if(t>TF){const q=t-TF;fy=q*q*H2*1.5;rot=q*2.2}
+  if(gy+fy<H2+H2*.4){c.save();c.translate(px,gy+fy);c.rotate(rot);
+   if(S){c.imageSmoothingEnabled=false;const f=walking?FRM.walk:FRM.idle,im=walking?S.walk:S.idle,i=walking?Math.floor(t*sp/(sc*36)*f.n)%f.n:0;c.drawImage(im,i*f.fw,0,f.fw,f.fh,-(f.off+33)*sc,-(f.off+64)*sc+(t>TF?0:2),f.fw*sc,f.fh*sc);c.imageSmoothingEnabled=true}
+   else{c.fillStyle=K;c.fillRect(-H2*.03,-H2*.26,H2*.06,H2*.26)}
+   if(t<TF){const lx=sc*9,ly=-sc*27+(walking?Math.sin(t*9)*sc*1.2:0);c.fillStyle='rgba(255,200,110,.95)';c.fillRect(lx-sc*1.2,ly-sc*1.2,sc*2.4,sc*2.8);const g2=c.createRadialGradient(lx,ly,0,lx,ly,sc*30);g2.addColorStop(0,'rgba(255,180,90,.3)');g2.addColorStop(1,'rgba(255,180,90,0)');c.fillStyle=g2;c.fillRect(lx-sc*30,ly-sc*30,sc*60,sc*60)}
    c.restore()}
-  for(const f of ff){const x=(f[0]*W2+Math.sin(t*.7+f[2])*20),y=f[1]*gy+Math.cos(t*.9+f[2])*10,a=(Math.sin(t*2.3+f[2]*3)+1)/2;c.fillStyle=`rgba(200,255,140,${a*.7})`;c.fillRect(x,y,2,2)}
-  let cur=null;for(const k of caps)if(t>=k[0])cur=k;const ca=cur?Math.min(1,(t-cur[0])/.5)*Math.min(1,(cur[0]+(cur[0]>15?2.4:3.6)-t)/.4):0;cap.textContent=cur?cur[1]:'';cap.style.opacity=Math.max(0,ca);
-  if(t>17.2){c.fillStyle=`rgba(0,0,0,${Math.min(1,(t-17.2)/.5)})`;c.fillRect(0,0,W2,H2)}
-  if(t>17.8){end();return}requestAnimationFrame(fr)}
+  // near leaves and hanging vines frame the shot
+  c.fillStyle=K;c.strokeStyle=K;for(const v of vines){const x=v[0]*W2,l=v[1]*H2,sw=Math.sin(t*.8+v[2])*6;c.lineWidth=2;c.beginPath();c.moveTo(x,-2);c.quadraticCurveTo(x+sw*.5,l*.5,x+sw,l);c.stroke();for(let k=1;k<6;k++){const u=k/6,xx=x+sw*u*u,yy=l*u;c.beginPath();c.ellipse(xx+(k%2?5:-5),yy,7,3,k%2?.5:-.5,0,7);c.fill()}}
+  for(const [bx,bw] of [[-.02,.16],[.93,.12]]){for(let k=0;k<9;k++){const a=-PI*.9+k/8*PI*.8,l=H2*(.22+((k*7)%5)*.02);c.beginPath();c.moveTo(W2*(bx+bw/2),H2);c.quadraticCurveTo(W2*(bx+bw/2)+Math.cos(a)*l*.5,H2-l*.9,W2*(bx+bw/2)+Math.cos(a)*l,H2+Math.sin(a)*l*.9+l*.25);c.quadraticCurveTo(W2*(bx+bw/2)+Math.cos(a)*l*.4,H2-l*.4,W2*(bx+bw/2)+8,H2);c.fill()}}
+  for(const f of ff){const x=(f[0]*W2+Math.sin(t*.7+f[2])*20),y=f[1]*gy+Math.cos(t*.9+f[2])*10,a=(Math.sin(t*2.3+f[2]*3)+1)/2;c.fillStyle=`rgba(255,240,170,${a*.75})`;c.fillRect(x,y,2,2)}
+  let cur=null;for(const k of caps)if(t>=k[0])cur=k;const ca=cur?Math.min(1,(t-cur[0])/.5)*Math.min(1,(cur[0]+(cur[0]>15?2.6:3.9)-t)/.4):0;cap.textContent=cur?cur[1]:'';cap.style.opacity=Math.max(0,ca);
+  if(t>17.4){c.fillStyle=`rgba(0,0,0,${Math.min(1,(t-17.4)/.5)})`;c.fillRect(0,0,W2,H2)}
+  if(t>18){end();return}requestAnimationFrame(fr)}
  requestAnimationFrame(fr)}
 
 /* ---------- ambience: back-wall caves, bats, eyes, spiders that climb out ---------- */
@@ -1745,6 +1794,33 @@ function tileCanvas(key,host,dark){const c=cnv(TPW),q=c.getContext('2d'),im=q.cr
 function buildTiles(){for(const v in VIS){const [k,h]=VIS[v];VPAT[v]=ctx.createPattern(tileCanvas(k,h),'repeat')}for(const m of [1,2,3,4])PAT[m]=VPAT[m];
  [['loam',0],['loam',1],['granite',2],['basalt',3]].forEach(([k,l])=>{WPAT[l]=ctx.createPattern(tileCanvas(k,null,.3),'repeat')})}
 
+/* ---------- set piece: the sealed chamber at Dad's X ---------- */
+let VAULT=null;
+ITEM.coin={n:'Strange coin',st:5,c:'#d8b04a',d:"Heavy and cold. The face stamped on it isn't a man's."};
+function buildVault(){const tx=31,ty=FLOOR+45,x0=tx*CS,y0=ty*CS,w=15,h=8,sh=3,px=x0+4;
+ for(let cy=y0-sh;cy<y0+h+sh;cy++)for(let cx=x0-sh;cx<x0+w+sh;cx++){const i=cy*CW+cx,inside=cx>=x0&&cx<x0+w&&cy>=y0&&cy<y0+h;map[i]=inside?0:2;hp[i]=0;if(wat.length>i)wat[i]=0}
+ for(let cy=y0-sh-7;cy<y0-sh;cy++)for(let cx=x0-sh;cx<x0+w+sh;cx++){const i=cy*CW+cx;if(map[i]===2||map[i]===3||map[i]===4||map[i]===6||map[i]===7||map[i]===12)map[i]=1}   // soft ground over the roof, so you can dig along it
+ for(let cy=y0-sh;cy<y0;cy++)for(let cx=px;cx<px+3;cx++)map[cy*CW+cx]=10;                                   // the crack: packed roots, the one soft spot
+ for(let cy=y0-sh-2;cy<y0-sh;cy++)for(let cx=px;cx<px+3;cx++)map[cy*CW+cx]=13;
+ VAULT={x:(x0+w/2)/CS,y:(y0+h)/CS,x0:x0/CS,x1:(x0+w)/CS,y0:y0/CS,crack:(px+1.5)/CS,top:(y0-sh)/CS,mx:(x0+w/2)/CS-1.2,my:(y0+h/2)/CS-1.6,open:false,near:0,in:0,cx:(x0+w-3.5)/CS};
+ items.push({k:'chest',x:VAULT.cx,y:VAULT.y})}
+function vaultExtras(){if(!VAULT)return;const V=VAULT;
+ for(const fx of [.42,.66,.84,.95]){const ax=V.x0+(V.x1-V.x0)*fx,ay=V.y0;spiders.push({x:ax,y:ay+.35,ax,ay,len:.35,st:'hang',t:Math.random()*9,hp:2,dir:1,cd:0,rot:0,hurt:0,legs:Math.random()*9})}
+ for(const fx of [.5,.74])webs.push({x:V.x0+(V.x1-V.x0)*fx,y0:V.y0,y1:V.y,hp:1,seed:Math.random()*99});
+ anchors.push({x:V.crack+1.1,y:V.y0+.12})}
+function openChest(){const V=VAULT;V.open=true;up.pick=Math.max(up.pick,2);if(inv.coin==null)inv.coin=0;inv.coin++;sfx('crack');shake=Math.max(shake,.4);
+ found([[1,'strange pick head'],[1,'strange coin']]);setTimeout(()=>say("The pick head slides onto Dad's shovel like it was made for it. It will bite into stone now.",true),3000);setTimeout(()=>sonNote('chest'),6500);hud()}
+function drawVault(cX,cY,t){const V=VAULT;if(!V)return;const x=V.cx*T-cX,y=V.y*T-cY;if(x<-T*2||x>W+T*2||y<-T*2||y>H+T*3)return;const u=T/UN;ctx.save();ctx.translate(x,y);ctx.scale(u,u);
+ const O='#0c0808',B1='#3a2416',B2='#5a3a22',B3='#7a5230',I1='#1e2024',I2='#3c4048',I3='#6a7078';
+ if(V.open){const g2=ctx.createRadialGradient(0,-16,2,0,-16,46);g2.addColorStop(0,'rgba(170,220,255,.28)');g2.addColorStop(1,'rgba(170,220,255,0)');ctx.fillStyle=g2;ctx.fillRect(-46,-62,92,62)}
+ ctx.fillStyle=O;ctx.fillRect(-19,-19,38,19);ctx.fillStyle=B1;ctx.fillRect(-18,-18,36,17);ctx.fillStyle=B2;ctx.fillRect(-18,-18,36,6);ctx.fillStyle=B3;ctx.fillRect(-18,-18,36,2);
+ for(const bx of [-14,-2,10]){ctx.fillStyle=I1;ctx.fillRect(bx,-18,5,17);ctx.fillStyle=I2;ctx.fillRect(bx+1,-18,2,17);ctx.fillStyle=I3;ctx.fillRect(bx+1,-15,1,1);ctx.fillRect(bx+1,-5,1,1)}
+ ctx.save();ctx.translate(-18,-18);ctx.rotate(V.open?-1.25:0);ctx.fillStyle=O;ctx.fillRect(-1,-11,38,12);ctx.fillStyle=B2;ctx.fillRect(0,-10,36,10);ctx.fillStyle=B3;ctx.fillRect(0,-10,36,3);ctx.fillStyle=B1;ctx.fillRect(0,-2,36,2);
+ for(const bx of [4,16,28]){ctx.fillStyle=I1;ctx.fillRect(bx,-10,5,10);ctx.fillStyle=I2;ctx.fillRect(bx+1,-10,2,10)}ctx.restore();
+ if(!V.open){ctx.fillStyle=O;ctx.fillRect(-4,-21,8,8);ctx.fillStyle='#b8923a';ctx.fillRect(-3,-20,6,6);ctx.fillStyle='#e8c860';ctx.fillRect(-3,-20,6,2);ctx.fillStyle=O;ctx.fillRect(-1,-18,2,3)}
+ else{ctx.fillStyle=O;ctx.fillRect(-16,-18,32,3);ctx.fillStyle='#16101a';ctx.fillRect(-15,-17,30,2)}
+ ctx.restore()}
+
 /* ---------- Kid mode: free digging ---------- */
 let KID=false;
 function kidSetup(){KID=true;for(const it of items)if(['tools','journal','torch','whip'].includes(it.k))it.taken=1;
@@ -1907,7 +1983,7 @@ function gen(){
   for(let k=0;k<nC;k++)blob(2+r()*(TW-4),FLOOR+4+r()*90,1.2+r()*2.4,14,[1]);
   for(let k=0;k<nG;k++)blob(2+r()*(TW-4),FLOOR+4+r()*90,1+r()*1.8,15,[1]);}
  for(let pass=0;pass<8;pass++){let ch=0;for(let cy=FLOOR*CS;cy<(TH-2)*CS;cy++)for(let cx=CS;cx<CW-CS;cx++){const i=cy*CW+cx;if(map[i]&&map[i]!==4&&!supportedC(cx,cy)){map[i]=0;ch++}}if(!ch)break}
- buildStart();initSpiders();initAmbient();initAnchors();seen=new Uint8Array(TW*TH);bugs=[];for(const [x,y] of ends){if(y<40)continue;let by=y*CS+2;while(by<CH-6&&!solidC(x*CS+1,by+1))by++;if(!solidC(x*CS+1,by))bugs.push(mkBug(x+.05,(by+1)/CS-.56))}}
+ buildStart();buildVault();initSpiders();initAmbient();initAnchors();vaultExtras();seen=new Uint8Array(TW*TH);bugs=[];for(const [x,y] of ends){if(y<40)continue;let by=y*CS+2;while(by<CH-6&&!solidC(x*CS+1,by+1))by++;if(!solidC(x*CS+1,by))bugs.push(mkBug(x+.05,(by+1)/CS-.56))}}
 
 /* ---------- player ---------- */
 const DIM={stand:[.5,1.6],crouch:[.5,1.15],prone:[1.5,.55]};
@@ -2124,7 +2200,7 @@ function update(dt){if(KID)kidTick();window.__whipBusy=P.whipT>0||P.mode==='swin
      if(KID){}else if(P.hp-dmg<=0)hurt(dmg);else{P.hp-=dmg;hud();P.inv=1.2;float(P.x+P.w/2,P.y-.2,'-'+(dmg===.5?'½':dmg)+' ♥','#ff6a5a')}}
     else if(P.ground&&!P.wasGround){P.flop=0;const fall=P.y-P.topY;if(fall>.5)sfx('land',{v:fall});if(fall>4.5){P.landT=1.1;P.landHeavy=1;shake=4;burst(P.x+P.w/2,P.y+P.h,1,8)}else{P.landT=.22;P.landHeavy=0}dustAt(P.x+P.w/2,P.y+P.h,fall>2?7:3)}
     P.walkT+=dt*Math.abs(P.vx)/(Math.abs(P.vx)>4?3:1.6);if(Math.abs(P.vx)>.3)P.idleT=0;
-    const held=(I.swingHeld||KB.x||KB.j)&&!P.latch;if(sp)P.swingQ=1;if((held||P.swingQ)&&!P.hasTools){if(sp)say('You need something to dig with. Maybe that skeleton had something...');P.swingQ=0}
+    const held=(I.swingHeld||KB.x||KB.j)&&!P.latch;if(sp)P.swingQ=1;if((held||P.swingQ)&&!P.hasTools){if(sp)say("You need something to dig with. Dad's camp must have a shovel.");P.swingQ=0}
     if((held||P.swingQ)&&P.hasTools&&!lock&&!P.blocking&&P.shootT<=0&&P.swingT<=0){
      const save=P.oct;if(P.oct<0)P.oct=P.face>0?0:4;const was=P.digAnim;digTick(dt);
      if(P.digging){const D=KEYS[P.digMode];if(!held&&was>0&&Math.floor(P.digAnim/D.len)>Math.floor(was/D.len)){P.swingQ=0;P.digAnim=0;P.digging=false}}
@@ -2267,7 +2343,7 @@ function draw(t,dt){
  ctx.imageSmoothingEnabled=true;
  // piles of crumbs
  const sz=Math.max(1.5,c*.2);for(const s of specks){if(s.gone)continue;const px=s.x*T-cX,py=s.y*T-cY;if(px<-4||px>W+4||py<-4||py>H+4)continue;ctx.fillStyle=s.c;ctx.fillRect(px-sz/2,py-sz*.2,sz,sz)}
- drawStart(cX,cY,t);drawAnchors(cX,cY);drawLoot(cX,cY,t);drawWormHints(cX,cY,t);
+ drawStart(cX,cY,t);drawAnchors(cX,cY);drawLoot(cX,cY,t);drawVault(cX,cY,t);drawWormHints(cX,cY,t);
  // ladders + ropes
  for(const o of ladders){const x=o.x*T-cX,y0l=o.top*T-cY,y1l=o.bot*T-cY,hw=T*.3;ctx.strokeStyle='#3e2814';ctx.lineWidth=Math.max(2,T*.08);ctx.beginPath();ctx.moveTo(x-hw,y0l);ctx.lineTo(x-hw,y1l);ctx.moveTo(x+hw,y0l);ctx.lineTo(x+hw,y1l);ctx.stroke();
   ctx.strokeStyle='#8a5a30';ctx.lineWidth=Math.max(2,T*.06);ctx.beginPath();for(let y=y1l-T*.12;y>y0l;y-=T*.255){ctx.moveTo(x-hw,y);ctx.lineTo(x+hw,y)}ctx.stroke()}
