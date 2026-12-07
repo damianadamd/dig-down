@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:00 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:06 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1489,7 +1489,7 @@ function whipResolve(){const [ox,oy]=whipOrigin(),dx=Math.cos(P.whipA),dy=Math.s
   it.x=P.x+P.w/2+P.face*.3;if(it.y!=null)it.y=P.y+P.h;sfx('pick');say('Snagged it.',true,true);setTimeout(()=>{if(P.mode==='normal')scavenge()},120);return}}
 function whipTick(dt){if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipResolve();if(P.whipT>.52)P.whipT=0}
 // --- swinging ---
-function startSwing(a){if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y))};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to let go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
+function startSwing(a){if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y))};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
 function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}
  const pump=Math.abs(ix)>.25?(Math.sign(ix)===Math.sign(s.om)||Math.abs(s.om)<.25?7.5:4):0;s.om+=(-26/s.L*Math.sin(s.th))*dt+Math.sign(ix)*pump*dt*Math.max(.35,Math.cos(s.th));s.om*=Math.pow(.78,dt);
  if(iy>-.25)P.climbLock=0;if(iy<-.4&&!P.climbLock)s.L=Math.max(.9,s.L-1.4*dt);
@@ -1497,7 +1497,11 @@ function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}
  if(canFit(nx,ny,P.w,P.h)){P.x=nx;P.y=ny;s.th=nth}else if(canFit(nx,ny-.12,P.w,P.h)&&Math.abs(nth)<.6){s.L=Math.max(1,s.L-.12);P.x=nx;P.y=ny-.12;s.th=nth}else{s.om*=-.35}
  if(Math.abs(s.om)>.3)P.face=s.om>0?1:-1;P.topY=P.y;
  if(iy<-.4||Math.abs(ix)>.3){const f=Math.abs(ix)>.3?Math.sign(ix):P.face;const pf=P.face,pg=P.ground,pv=P.vy;P.face=f;P.ground=false;P.vy=0;if(tryLedge(f)){P.sw=null;return}P.face=pf;P.ground=pg;P.vy=pv}
- if(jump){const v=s.om*s.L;P.mode='normal';P.vx=v*Math.cos(s.th);P.vy=-v*Math.sin(s.th)-3.2;P.jumped=1;P.ground=false;P.sw=null;P.flop=0}}
+ if(jump){if(iy>.5)swingRelease();else swingKick()}}
+function swingRelease(){const s=P.sw;if(!s)return;const v=s.om*s.L;P.mode='normal';P.vx=v*Math.cos(s.th);P.vy=-v*Math.sin(s.th)-3.2;P.jumped=1;P.ground=false;P.sw=null;P.flop=0}
+function swingKick(){const s=P.sw;const wr=!canFit(P.x+.14,P.y,P.w,P.h),wl=!canFit(P.x-.14,P.y,P.w,P.h);const nl=Math.max(.9,s.L-.65);
+ const hx=s.a.x+nl*Math.sin(s.th),hy=s.a.y+nl*Math.cos(s.th);if(canFit(hx-P.w/2,hy-.12,P.w,P.h)){s.L=nl;P.x=hx-P.w/2;P.y=hy-.12}
+ if(wr||wl){const side=wr?1:-1;s.om+=-side*2.6/Math.max(1,s.L);P.face=-side;dustAt(P.x+P.w/2+side*.3,P.y+P.h*.7,4)}else s.om*=.8;sfx('jump');P.kickT=.25}
 // --- poses ---
 function whipPose(t,a){const P2=base(),lx=Math.abs(Math.cos(a)),ly=Math.sin(a),sh=[0,-50];let hf;
  if(t<.2){const u=t/.2;hf=[-4-6*u,-58-16*u+ly*4]}else if(t<.3){const u=(t-.2)/.1;hf=[lerp(-10,lx*24,u),lerp(-74,sh[1]+ly*24,u)]}else{const u=Math.min(1,(t-.3)/.22);hf=[lerp(lx*24,8,u),lerp(sh[1]+ly*24,-36,u)]}
@@ -1545,7 +1549,7 @@ function drawSpadeHead(x,y,ang,embed){const L=T*.26,W=T*.11,X=x*T,Y=y;ctx.save()
  ctx.fillStyle='#d8dde2';ctx.fillRect(L*.05,-W*.75,L*.45,W*.35);ctx.fillStyle='#5a5e66';ctx.fillRect(-L*.2,-W*.5,L*.22,W);ctx.restore()}
 
 /* tether: whip caught while standing. Walk within reach, hold up to climb (lifts you into a swing), jump to let go */
-function tetherTick(dt,ix,iy,jp){const t=P.tether;if(!t)return;if(P.mode!=='normal'||jp||!solidNear(t.a.x,t.a.y,.32)){P.tether=null;return}
+function tetherTick(dt,ix,iy,jp){const t=P.tether;if(!t)return;if(P.mode!=='normal'||(jp&&iy>.5)||!solidNear(t.a.x,t.a.y,.32)){P.tether=null;return}
  if(iy>-.25)P.climbLock=0;const up=iy<-.4&&!P.climbLock;if(up)t.L=Math.max(.9,t.L-1.4*dt);const hx=P.x+P.w/2,hy=P.y+.12,d=Math.hypot(hx-t.a.x,hy-t.a.y);
  if(d>t.L+.02){if(!P.ground||up){P.mode='swing';P.sw={a:t.a,L:Math.min(d,t.L+.3),th:Math.atan2(hx-t.a.x,hy-t.a.y),om:0};P.vy=0;P.tether=null;return}
   const dx=hx-t.a.x;if(Math.sign(P.vx)===Math.sign(dx)){const back=d-t.L;P.x-=Math.sign(dx)*Math.min(back,.2);P.vx=0}}
@@ -1986,7 +1990,7 @@ function update(dt){if(KID)kidTick();
  else if(P.mode==='pull'){P.pullT+=dt;if(P.pullT>=1.05){const L=P.ledge;P.x=L.destX;P.y=L.top-P.h-.002;P.mode='normal';P.ledge=null;P.vy=0;dustAt(P.x+P.w/2,L.top,4)}}
  else if(P.mode==='throw'){P.throwT+=dt;if(P.throwT>=.85&&P.pendingRope){ropes.push(P.pendingRope);P.rope=P.pendingRope;dustAt(P.pendingRope.x,P.pendingRope.top,6);P.pendingRope=null}
   if(P.throwT>=1.3){P.mode='rope';P.climbD=0;P.x=P.rope.x-P.w/2}}
- else if(P.mode==='swing'){swingTick(dt,ix,iy,jp)}
+ else if(P.mode==='swing'){if(I.whip){I.whip=false;swingRelease()}else swingTick(dt,ix,iy,jp)}
  else if(P.mode==='grab'){grabTick(dt);P.vx=0;P.vy=Math.min(20,P.vy+30*dt);moveY(P,P.vy*dt)}
  else if(P.mode==='rope'||P.mode==='ladder'){const R=P.mode==='rope'?P.rope:P.lad;P.x+=((R.x-P.w/2)-P.x)*Math.min(1,dt*14);
   if(Math.abs(iy)>.3){const before=P.y;moveY(P,iy*(P.mode==='rope'?2.4:2.6)*dt);if(P.y<R.top+.05&&P.mode==='rope')P.y=R.top+.05;if(P.mode==='ladder'&&P.y+P.h<R.top+.02)P.y=R.top+.02-P.h;P.climbD+=before-P.y;if(iy>0&&P.ground){P.mode='normal';P.rope=P.lad=null}}
