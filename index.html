@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:47 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:58 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -655,8 +655,8 @@ const SKV={ly:null,lv:0,py:0,pv:0,pa:0,pav:0,ha:0,hv:0,lhA:0,sq:0,sqv:0};
 function skLimb(k,A,B,dk){const im=SKIN.im[k+(dk?'D':'')],L=SKL[k],dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);
  g.save();g.translate(A[0],A[1]);g.rotate(Math.atan2(dy,dx)-PI/2);g.scale(SKIN.S,len/(L[2]-L[1]));g.drawImage(im,-L[0]-.5,-L[1]);g.restore()}
 function skinMiner(P,dt){
- if(P.walk!=null){const ph=P.walk;P=Object.assign({},P);P.hip=[P.hip[0],P.hip[1]+(P.run?2:1.6)*Math.cos(ph*4*PI)+.8];P.ln=P.ln+Math.sin(ph*2*PI+.3)*.035+(P.run?.04:.02)}
- const S=SKIN.S,hip=P.hip,held=P.held,st=P.stow||{},ca=Math.cos(P.ln),sa=Math.sin(P.ln);
+ if(P.walk!=null){const ph=P.walk;P=Object.assign({},P);P.hip=[P.hip[0],P.hip[1]+(P.run?2.6:1.6)*Math.cos(ph*4*PI)+(P.run?1.6:.8)];P.ln=P.ln+Math.sin(ph*2*PI+.3)*.035+(P.run?.13:.02)}
+ const F=P.face||1,S=SKIN.S,hip=P.hip,held=P.held,st=P.stow||{},ca=Math.cos(P.ln),sa=Math.sin(P.ln);
  const bp=p=>{const x=(p[0]-SKH[0])*S,y=(p[1]-SKH[1])*S;return[hip[0]+x*ca-y*sa,hip[1]+x*sa+y*ca]};
  const shF=bp(SKSF),shB=bp(SKSB),neck=bp(SKN),ch=bp([25.5,14]);
  const fk=P.fk??1,ks=(P.ks??-1)>0?1:-1,legF=ik(hip,P.fF,L1*fk,L2*fk,ks),legB=ik(hip,P.fB,L1,L2,ks);
@@ -677,26 +677,41 @@ function skinMiner(P,dt){
  for(const out of [1,0]){
   if(P.pack&&held!=='shovel'&&st.shovel){const pa=-PI/2-.32+P.ln,d=[Math.cos(pa),Math.sin(pa)],o=[ba[0]+2,ba[1]];tool('shovel',[o[0]+d[0]*17,o[1]+d[1]*17],[o[0]-d[0]*22,o[1]-d[1]*22],out)}
   if(!out){
-   skLimb('upper',shB,armB[0],1);skLimb('fore',armB[0],armB[1],1);
+   skLimb('upper',shB,armB[0],1);skLimb('fore',armB[0],armB[1],1);skFist(armB[1],armB[0],1);
    skLimb('thigh',hip,legB[0],1);skLimb('shin',legB[0],legB[1],1);
    const sq=SKV.sq,br=(P.breath!=null?P.breath*.012:0);
    g.save();g.translate(hip[0],hip[1]);g.rotate(P.ln);g.scale(S,S);g.translate(0,SKV.py/S);g.translate(21-SKH[0],13-SKH[1]);g.rotate(SKV.pa);g.translate(SKH[0]-21,SKH[1]-13);g.drawImage(SKIN.im.pack,-SKH[0],-SKH[1]);g.restore();
-   if(P.pack)drawPackOn([ba[0],ba[1]+SKV.py],P,0,true);
+   if(P.pack){const to=P.torchOn;P.torchOn=false;drawPackOn([ba[0],ba[1]+SKV.py],P,0,true);P.torchOn=to}
+   if(F>0){skTorch(P,bp,1);skCoil(P,bp,1)}
    g.save();g.translate(hip[0],hip[1]);g.rotate(P.ln);g.scale(S*(1-sq*.5),S*(1+sq+br));g.drawImage(SKIN.im.torso,-SKH[0],-SKH[1]);g.restore();
    skLimb('thigh',hip,legF[0],0);skLimb('shin',legF[0],legF[1],0);
+   if(F>0)skCoil(P,bp,0);else skCoil(P,bp,1);
    g.save();g.translate(neck[0],neck[1]+(-SKV.sq*12));g.rotate(headA-P.ln*.5);g.scale(S,S);g.drawImage(SKIN.im.face,-SKN[0],-SKN[1]);
-   g.translate(26-SKN[0],7-SKN[1]);g.rotate(SKV.ha);g.translate(-(26-SKN[0]),-(7-SKN[1]));g.drawImage(SKIN.im.hat,-SKN[0],-SKN[1]);g.restore()}
+   g.translate(26-SKN[0],7-SKN[1]);g.rotate(SKV.ha);g.translate(-(26-SKN[0]),-(7-SKN[1]));g.drawImage(SKIN.im.hat,-SKN[0],-SKN[1]);g.restore();if(F<0)skTorch(P,bp,0)}
   if(held)tool(held,tl,tp,out);if(cr)tool(cr[0],cr[1],cr[2],out);
   if(fork&&!out){g.strokeStyle='#d9b08a';g.lineWidth=1;g.beginPath();g.moveTo(fork.l[0],fork.l[1]);g.lineTo(fork.pouch[0],fork.pouch[1]);g.stroke();
    if(sl.loaded){g.fillStyle='#8a8a90';g.beginPath();g.arc(fork.pouch[0],fork.pouch[1],1.6,0,7);g.fill()}}
   if(fork){const w=out?3.6:1.8,c=out?C.out:'#7a4a24';seg([armF[1][0],armF[1][1]+3],fork.base,w+.4,c);seg(fork.base,fork.l,w,c);seg(fork.base,fork.r,w,c)}
-  if(!out){skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0)}
+  if(!out){skLimb('upper',shF,armF[0],0);skLimb('fore',armF[0],armF[1],0);skFist(armF[1],armF[0],0)}
   if(fork&&!out){g.strokeStyle='#d9b08a';g.lineWidth=1;g.beginPath();g.moveTo(fork.r[0],fork.r[1]);g.lineTo(fork.pouch[0],fork.pouch[1]);g.stroke()}}
  g.imageSmoothingEnabled=sm;
  const hc=bp([27,7]),mo=bp([28.5,10.5]);
  return{tip:tp,mouth:mo,hF:armF[1],hB:armB[1],fork:fork&&fork.base,ch}}
 setTimeout(()=>{const b=document.getElementById('skinBtn');if(!b)return;const sync=()=>b.textContent='Look: '+(SKIN.on?'New':'Old');sync();
  b.onclick=()=>{SKIN.on=!SKIN.on;try{localStorage.setItem('digdown.skin',SKIN.on?'1':'0')}catch(e){}sync()}},0);
+
+const FIST=['.kkk.','kNNnk','kNnok','knnok','.kkk.'],FPAL={k:'#000',N:'#f1af7a',n:'#da7e59',o:'#b65a3b'},FPALD={k:'#000',N:'#a8785a',n:'#96583e',o:'#7a3e28'};
+function skFist(p,el,dk){const a=Math.atan2(p[1]-el[1],p[0]-el[0])-PI/2,S=SKIN.S,pl=dk?FPALD:FPAL;g.save();g.translate(p[0],p[1]);g.rotate(a);g.scale(S,S);
+ for(let y=0;y<5;y++)for(let x=0;x<5;x++){const c=FIST[y][x];if(c==='.')continue;g.fillStyle=pl[c];g.fillRect(x-2.5,y-2,1.02,1.02)}g.restore()}
+function skCoil(P,bp,far){if(typeof owned==='undefined'||!owned.includes('whip'))return;const pl=typeof P2!=='undefined';const st=window.__whipBusy;if(st)return;
+ const c=bp(far?[23,27]:[27.5,27.5]);g.save();g.translate(c[0],c[1]+1.5);g.rotate(P.ln*.5);const col=far?'#4a2e16':'#8a5a30',hi=far?'#5a3a1e':'#b07a44';
+ g.lineWidth=far?2.6:3.2;g.strokeStyle='#120a04';for(const r of [4.4,3.2])g.beginPath(),g.ellipse(0,0,r*1.1,r*.85,0,0,7),g.stroke();
+ g.lineWidth=far?1.3:1.7;for(const [r,cc] of [[4.4,col],[3.2,hi]])g.strokeStyle=cc,g.beginPath(),g.ellipse(0,0,r*1.1,r*.85,0,0,7),g.stroke();
+ g.fillStyle='#120a04';g.fillRect(-1.6,-6.2,3.2,5);g.fillStyle=far?'#3a2414':'#5e3c1e';g.fillRect(-1,-5.8,2,4.2);g.restore()}
+function skTorch(P,bp,far){if(!P.torchOn)return;const b=bp([21.5,16]),a=-PI/2-.38+P.ln,L=12,tip=[b[0]+Math.cos(a)*L,b[1]+Math.sin(a)*L];
+ seg(b,tip,3.6,C.out);seg(b,tip,2,far?'#4a2e16':C.wood);const w=[b[0]+Math.cos(a)*(L-2.5),b[1]+Math.sin(a)*(L-2.5)];seg(w,tip,3.4,far?'#6a5a40':'#c9b27a');
+ const tt=performance.now()/1000,f=Math.sin(tt*17)*.6,x=tip[0],y=tip[1];g.fillStyle='rgba(255,120,30,.95)';g.beginPath();g.moveTo(x-2.4,y);g.quadraticCurveTo(x-2.8,y-4.5,x+f,y-9.5);g.quadraticCurveTo(x+2.6,y-4.5,x+2.2,y);g.fill();
+ g.fillStyle='#ffe08a';g.beginPath();g.moveTo(x-1.3,y);g.quadraticCurveTo(x-1,y-3.5,x+f*.5,y-5.5);g.quadraticCurveTo(x+1.2,y-3,x+1.1,y);g.fill();flameL=[x,y-4.5]}
 
 /* ---------- the designed start cavern ---------- */
 const SP={fireLit:false,introT:0,hint:0,ashMsg:0};let pickedSh=new Set();
@@ -1988,7 +2003,7 @@ function fireShot(){shots.push({x:P.x+P.w/2+P.face*.45,y:P.y+.25,vx:P.face*15,vy
 
 /* ---------- update ---------- */
 const ACT_LOCK=()=>P.landT>0&&P.landHeavy;P.swingQ=0;
-function update(dt){if(KID)kidTick();
+function update(dt){if(KID)kidTick();window.__whipBusy=P.whipT>0||P.mode==='swing'||!!P.tether;
  const kx=(KB.arrowright||KB.d?1:0)-(KB.arrowleft||KB.a?1:0),ky=(KB.arrowdown||KB.s?1:0)-(KB.arrowup||KB.w?1:0);
  const ix=kx||sx,iy=ky||sy,mag=Math.hypot(ix,iy);
  let jp=false;if(I.jump){jp=true;I.jump=false}
@@ -2048,7 +2063,7 @@ function update(dt){if(KID)kidTick();
     poolTick(dt);
     if(P.ground&&!P.wasGround&&!P.inWater&&(P.flop||P.y-P.topY>5.5)){const fall=P.y-P.topY,dmg=P.firstFall?2:Math.min(3,Math.max(.5,.5*Math.ceil((fall-5)/2.25)));
      P.flop=0;P.firstFall=false;P.vx=0;P.landHeavy=2;setTimeout(()=>sonNote('hurtfall'),3200);P.landT=P.splatD=SP.introT>=0&&SP.introT<6?3.6:2.6;shake=5;burst(P.x+P.w/2,P.y+P.h,1,10);dustAt(P.x+P.w/2,P.y+P.h,9);
-     if(P.hp-dmg<=0)hurt(dmg);else{P.hp-=dmg;hud();P.inv=1.2;float(P.x+P.w/2,P.y-.2,'-'+(dmg===.5?'½':dmg)+' ♥','#ff6a5a')}}
+     if(KID){}else if(P.hp-dmg<=0)hurt(dmg);else{P.hp-=dmg;hud();P.inv=1.2;float(P.x+P.w/2,P.y-.2,'-'+(dmg===.5?'½':dmg)+' ♥','#ff6a5a')}}
     else if(P.ground&&!P.wasGround){P.flop=0;const fall=P.y-P.topY;if(fall>.5)sfx('land',{v:fall});if(fall>4.5){P.landT=1.1;P.landHeavy=1;shake=4;burst(P.x+P.w/2,P.y+P.h,1,8)}else{P.landT=.22;P.landHeavy=0}dustAt(P.x+P.w/2,P.y+P.h,fall>2?7:3)}
     P.walkT+=dt*Math.abs(P.vx)/(Math.abs(P.vx)>4?3:1.6);if(Math.abs(P.vx)>.3)P.idleT=0;
     const held=(I.swingHeld||KB.x||KB.j)&&!P.latch;if(sp)P.swingQ=1;if((held||P.swingQ)&&!P.hasTools){if(sp)say('You need something to dig with. Maybe that skeleton had something...');P.swingQ=0}
@@ -2065,7 +2080,7 @@ function update(dt){if(KID)kidTick();
  if(P.shootT>0){const b=P.shootT;P.shootT+=dt*2;if(b<1.05&&P.shootT>=1.05){inv.pebble--;hud();fireShot()}if(P.shootT>=1.7)P.shootT=0}
  {const still=P.ground&&P.mode==='normal'&&!P.digging&&Math.abs(P.vx)<.3&&P.state==='stand'&&P.landT<=0,dig=I.swingHeld||KB.x||KB.j,want=still&&!dig?(iy>.6?1:iy<-.6&&!ladAt()&&!ropeAt()?-1:0):0;
   P.lookHold=want&&want===P.lookDir?(P.lookHold||0)+dt:0;P.lookDir=want;const tg=P.lookHold>.3?(want>0?3.2:-2.4):0;P.camLook=(P.camLook||0)+(tg-(P.camLook||0))*Math.min(1,dt*(tg?2.5:5))}
- if(P.ground&&Math.abs(P.vx)>.4&&P.mode==='normal'){P.stepA=(P.stepA||0)+Math.abs(P.vx)*dt;if(P.stepA>.62){P.stepA=0;const fc=Math.floor((P.y+P.h+.05)*CS)*CW+Math.floor((P.x+P.w/2)*CS);sfx('step',{m:map[fc]?mat(map[fc]):1,wet:P.inWater,gap:80})}}
+ if(P.ground&&Math.abs(P.vx)>.4&&P.mode==='normal'){P.stepA=(P.stepA||0)+Math.abs(P.vx)*dt;if(P.stepA>.62){P.stepA=0;const fc=Math.floor((P.y+P.h+.05)*CS)*CW+Math.floor((P.x+P.w/2)*CS);sfx('step',{m:map[fc]?mat(map[fc]):1,wet:P.inWater,gap:80});if(Math.abs(P.vx)>3.5&&!P.inWater)for(let i=0;i<3;i++)parts.push({k:1,x:P.x+P.w/2-P.face*.2,y:P.y+P.h-.05,vx:-P.face*(.6+Math.random()*.8),vy:-.4-Math.random()*.5,s:.07+Math.random()*.05,l:.35})}}
  P.wasGround=P.ground;torchTick(dt);updWorms(dt);updSpiders(dt);storyTick(dt);updAmbient(dt);dripTick(dt);if(Math.random()<dt*4)updTorchBtn();
  if(SP.introT>=0){SP.introT+=dt;if(SP.introT>1.6&&SP.hint===0&&P.ground){SP.hint=1;say(SP.splash?'Splash! Lucky that water was there. No climbing back up that shaft, though.':'Ugh... that was a long way down. No climbing back up that.',true)}if(SP.introT>5.5&&SP.hint===1){SP.hint=2;say('Something at the edge of the light...',true)}if(SP.hint===2&&P.hasTools&&P.torch>0){SP.hint=3;SP.introT=-1}}
  const dm=Math.max(0,Math.floor(P.y+P.h)-FLOOR);if(dm>deepest)deepest=dm;$('depth').textContent=`Depth ${dm} m`;
