@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 6:06 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 6:31 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -889,8 +889,12 @@ function vibrate(px,py){
   worms.push({mode:'roam',x,y,tx:spot[0],ty:spot[1]+.3,sx:spot[0],sf:spot[1],st:'dig',t:0,hp:1,seg:Array.from({length:10},()=>[x,y]),int:.6,life:14,hurt:0,ex:spot[0],ey:spot[1],dir:1});return}
  for(let k=0;k<14;k++){const a=Math.random()*PI*2,d=3.2+Math.random()*3,x=px+Math.cos(a)*d,y=py+Math.abs(Math.sin(a))*d*.7+.4,cx=Math.floor(x*CS),cy=Math.floor(y*CS);
   if(cx>3&&cx<CW-4&&cy<CH-8&&map[cy*CW+cx]&&mat(map[cy*CW+cx])===1&&!nearAir(x,y,1.1)){SP.wormIntro=1;SP.wormCD=performance.now()+25000;worms.push({mode:'amb',x,y,tx:px,ty:py,st:'dig',t:0,hp:1,seg:Array.from({length:10},()=>[x,y]),int:.4,life:9,hurt:0,ex:x,ey:y,dir:1});return}}}
-function wormNewSpot(w){const g=w.y+.12;for(let k=0;k<24;k++){const nx=w.x+(Math.random()<.5?-1:1)*(1.6+Math.random()*3.4);if(nx<1.3||nx>TW-1.3)continue;const f=floorBelow(nx,g-.3);if(f==null||Math.abs(f-g)>1.6)continue;
- if(solidT(nx,f-.25)||solidT(nx,f-.7)||solidT(nx-.4,f-.25)||solidT(nx+.4,f-.25))continue;return[nx,f]}return null}
+function wormLen(){const k=Math.max(1,Math.round(1.5*T/UN));return 46*k/T}
+function wormCoil(w,after){w.st='coil';w.t=0;w.d0=w.dir||1;w.x0=w.x;w.after=after||'roam'}
+/* a place to pop up: floor with room for the body to rise head first and lie down */
+function wormNewSpot(w){const g=w.y+.12,L=wormLen();for(let k=0;k<30;k++){const nx=w.x+(Math.random()<.5?-1:1)*(1.6+Math.random()*3.4);if(nx<1.3||nx>TW-1.3)continue;const f=floorBelow(nx,g-.3);if(f==null||Math.abs(f-g)>1.6)continue;
+ for(const d of (Math.random()<.5?[1,-1]:[-1,1])){let ok=true;for(let q=.15;q<=L+.15&&ok;q+=.15){if(solidT(nx+d*q,f-.25)||floorBelow(nx+d*q,f-.3)==null||Math.abs(floorBelow(nx+d*q,f-.3)-f)>.2)ok=false}
+  for(let a=0;a<=PI/3&&ok;a+=PI/12)for(let q=.3;q<=L&&ok;q+=.3)if(solidT(nx+d*q*Math.cos(a),f-.1-q*Math.sin(a)))ok=false;if(ok)return[nx,f,d]}}return null}
 function wormFloorMove(w,sp,dt){const nx=w.x+w.dir*sp*dt,f=floorBelow(nx,w.y);
  if(f==null||Math.abs(f-.12-w.y)>.45||solidT(nx+w.dir*.12,w.y-.12)){return false}w.x=nx;w.y+=(f-.12-w.y)*Math.min(1,dt*10);return true}
 function wormBlocked(w){const pcx=P.x+P.w/2;return P.blocking&&(Math.sign(w.x-pcx)===P.face||Math.abs(w.x-pcx)<.15)}
@@ -910,16 +914,23 @@ function updWorms(dt){danger=worms.some(w=>w.st==='alert'||w.st==='chase'||w.st=
    if(!solidC(Math.floor(w.x*CS),Math.floor(w.y*CS))){w.x-=dx/d*sp*dt*2.2;w.y-=dy/d*sp*dt*2.2;w.tx=w.x+(Math.random()-.5)*4;w.ty=w.y+1+Math.random()*2}}
   else if(w.st==='warn'){if(Math.random()<dt*14)parts.push({k:3,x:w.ex+(Math.random()-.5)*.5,y:w.ey-.05,vx:(Math.random()-.5)*1.5,vy:-Math.random(),c:CHIP[1][Math.random()*3|0],l:3});shake=Math.max(shake,w.mode==='roam'?.25:.5);
    if(w.t>1.1){w.t=0;w.x=w.ex;w.y=w.ey;shake=Math.max(shake,1.2);for(let i=0;i<10;i++)parts.push({k:3,x:w.ex+(Math.random()-.5)*.4,y:w.ey,vx:(Math.random()-.5)*3,vy:-Math.random()*3,c:CHIP[1][i%3],l:4});
-    if(w.mode==='roam'){w.st='emerge';w.y=w.ey+.3}else{w.st='out';w.wind=1.0}}}
-  else if(w.st==='burrow'){if(Math.random()<dt*18)parts.push({k:3,x:w.bx+(w.dir||1)*.15+(Math.random()-.5)*.35,y:w.by+.1,vx:(Math.random()-.5)*2,vy:-Math.random()*2,c:CHIP[1][Math.random()*3|0],l:3});
-   if(w.t>.9){w.st='dig';w.t=0;w.x=w.bx;w.y=w.by+.6;w.tx=w.sx;w.ty=w.sf+.35;w.int=Math.max(w.int||0,.9);w.life=30;w.near=false;w.mode='roam';w.trav=1}continue}
-  else if(w.st==='emerge'){const u=Math.min(1,w.t/.9);w.x=w.ex+Math.sin(w.t*9)*.04;w.y=w.ey+.3-.42*u;if(u>=1){w.trav=0;w.st='roam';w.t=0;w.life=26;w.dir=Math.random()<.5?-1:1;w.sx=w.x}}
+    if(w.mode==='roam'){w.st='emerge';w.ex=w.sx;w.dir=w.edir||(Math.random()<.5?-1:1)}else{w.st='out';w.wind=1.0}}}
+  else if(w.st==='burrow'){const L=wormLen(),G=w.by+.12,f=w.dir||1,u=Math.min(1,w.t/1.1),A=PI/3;let an,s;if(u<.3){an=A*u/.3;s=0}else{an=A;s=L*1.1*(u-.3)/.7}
+   w.x=w.bx+f*s*Math.cos(an);w.y=G+s*Math.sin(an)-.12;w.rot=an;w.gy=G;
+   if(Math.random()<dt*(u<.3?6:20))parts.push({k:3,x:w.bx+f*.1+(Math.random()-.5)*.3,y:G-.02,vx:(Math.random()-.5)*2,vy:-Math.random()*2,c:CHIP[1][Math.random()*3|0],l:3});
+   if(u>=1){w.rot=0;w.gy=null;w.st='dig';w.t=0;w.x=w.bx+f*.3;w.y=G+.6;w.tx=w.sx;w.ty=w.sf+.35;w.int=Math.max(w.int||0,.9);w.life=30;w.near=false;w.mode='roam';w.trav=1}continue}
+  else if(w.st==='coil'){const L=wormLen(),u=Math.min(1,w.t/.7),cm=w.x0-w.d0*L/2,sc=u<.5?1-.72*u/.5:.28+.72*(u-.5)/.5,fd=u<.5?w.d0:-w.d0;w.dir=fd;w.sxs=sc;w.x=cm+fd*L/2*sc;
+   if(u>=1){w.sxs=1;w.dir=-w.d0;w.x=cm+w.dir*L/2;w.st=w.after;w.t=0;w.lost=0;if(w.st==='roam')w.sx=w.x}continue}
+  else if(w.st==='emerge'){const L=wormLen(),G=w.sf!=null?w.sf:w.ey+.05,f=w.dir||1,u=Math.min(1,w.t/1.2),A=PI/3;let hx,hy,r;
+   if(u<.5){const s=L*u/.5;hx=w.ex+f*s*Math.cos(A);hy=G-s*Math.sin(A);r=-A}else{const an=A*(1-(u-.5)/.5);hx=w.ex+f*L*Math.cos(an);hy=G-L*Math.sin(an);r=-an}
+   w.x=hx;w.y=hy-.12;w.rot=r;w.gy=G;if(u<.5&&Math.random()<dt*14)parts.push({k:3,x:w.ex+(Math.random()-.5)*.3,y:G-.02,vx:(Math.random()-.5)*2,vy:-Math.random()*2,c:CHIP[1][Math.random()*3|0],l:3});
+   if(u>=1){w.rot=0;w.gy=null;w.x=w.ex+f*L;w.y=G-.12;w.trav=0;w.st='roam';w.t=0;w.life=26;w.sx=w.x}}
   else if(w.st==='roam'){w.life-=dt;if(w.bt==null)w.bt=5+Math.random()*7;
-   if(w.pk>0)w.pk-=dt;else{if(!wormFloorMove(w,.6,dt)||Math.abs(w.x-w.sx)>3&&Math.sign(w.x-w.sx)===w.dir)w.dir*=-1;if(Math.random()<dt*.07)w.pk=1+Math.random()*.8}
-   w.bt-=dt;if(w.bt<=0&&!(w.pk>0)){const s=floorBelow(w.x,w.y)!=null&&wormNewSpot(w);if(s){w.st='burrow';w.t=0;w.bx=w.x;w.by=w.y;w.sx=s[0];w.sf=s[1];w.bt=null;continue}w.bt=3}
+   if(w.pk>0)w.pk-=dt;else{if(!wormFloorMove(w,.6,dt)||Math.abs(w.x-w.sx)>3&&Math.sign(w.x-w.sx)===w.dir){wormCoil(w,'roam');continue}if(Math.random()<dt*.07)w.pk=1+Math.random()*.8}
+   w.bt-=dt;if(w.bt<=0&&!(w.pk>0)){const s=floorBelow(w.x,w.y)!=null&&wormNewSpot(w);if(s){w.st='burrow';w.t=0;w.bx=w.x;w.by=w.y;w.sx=s[0];w.sf=s[1];w.edir=s[2];w.bt=null;continue}w.bt=3}
    w.ignore=Math.max(0,(w.ignore||0)-dt);if(w.kid)w.life=99;if(w.life<=0){w.st='gone';w.t=0;continue}if(!w.kid&&!w.ignore&&wormSees(w)){w.st='alert';w.t=0;w.by=w.y;w.dir=Math.sign(pc[0]-w.x)||1}}
   else if(w.st==='alert'){w.y=w.by-Math.sin(Math.min(1,w.t/.6)*PI)*.32;if(w.t>.65){w.y=w.by;w.st='chase';w.t=0;w.lost=0}}
-  else if(w.st==='chase'){w.dir=Math.sign(pc[0]-w.x)||w.dir;const dx=pc[0]-w.x,dy=P.y+P.h-.35-w.y;
+  else if(w.st==='chase'){{const nd=Math.sign(pc[0]-w.x)||w.dir;if(nd!==w.dir&&Math.abs(pc[0]-w.x)>.5){wormCoil(w,'chase');continue}}const dx=pc[0]-w.x,dy=P.y+P.h-.35-w.y;
    if((Math.abs(dx)<1.5&&Math.abs(dy)<1.2||(w.stuck||0)>.4&&Math.abs(dx)<2.3&&Math.abs(dy)<1.9)&&P.mode!=='ko'){w.stuck=0;w.st='out';w.t=0;w.ex=w.x;w.ey=w.y;w.wind=.7;continue}
    if(wormFloorMove(w,1.5,dt))w.stuck=0;else{w.stuck=(w.stuck||0)+dt;if(w.stuck>2.5){w.st='roam';w.sx=w.x;w.life=12;w.ignore=5;w.stuck=0;continue}}if(wormSees(w))w.lost=0;else{w.lost+=dt;if(w.lost>2){w.st='roam';w.sx=w.x;w.life=14}}}
   else if(w.st==='out'){const ax=pc[0]-w.ex,ay=pc[1]-w.ey,ad=Math.hypot(ax,ay)||1,W=w.wind||1,u=Math.min(1,w.t/(W*.85));w.x=w.ex-ax/ad*.18*u;w.y=w.ey+ay/ad*.1*u-Math.sin(u*PI)*.22;if(w.t>W){w.st='lunge';w.t=0;w.lx=ax/ad;w.ly=ay/ad;w.ex=w.x;w.ey=w.y}}
@@ -1782,21 +1793,21 @@ const WSP={ok:0,img:null,white:null};
 (function(){const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const q=c.getContext('2d');q.drawImage(i,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);WSP.white=c;WSP.img=i;WSP.ok=1};i.src=WRM.src})();
 function drawWormSprite(w,cX,cY,t){
  let f=w.face||1;const h=w.seg&&w.seg[0],n=w.seg&&w.seg[1];
- if(['alert','chase','out','lunge'].includes(w.st))f=(P.x+P.w/2)>w.x?1:-1;else if(w.st==='roam'&&w.dir)f=w.dir;else if(h&&n&&Math.abs(h[0]-n[0])>.01)f=h[0]>n[0]?1:-1;w.face=f;
+ if(['alert','out','lunge'].includes(w.st))f=(P.x+P.w/2)>w.x?1:-1;else if(['roam','chase','burrow','emerge','coil'].includes(w.st)&&w.dir)f=w.dir;else if(h&&n&&Math.abs(h[0]-n[0])>.01)f=h[0]>n[0]?1:-1;w.face=f;
  const id=(w.id||((w.id=Math.random()*10)));let fr=0,rot=0,dy=0,clip=false;
  let wave=0;if(w.st==='roam'){if(w.pk>0)fr=8;else{fr=Math.floor(t*9+id)%8;wave=7}}
- else if(w.st==='burrow'){fr=9;dy=Math.min(1,w.t/.8)*30;clip=true}
+ else if(w.st==='burrow'||w.st==='emerge'){fr=0;rot=w.rot||0;clip=w.gy!=null}
+ else if(w.st==='coil'){fr=Math.floor(t*14+id)%8}
  else if(w.st==='chase'){fr=Math.floor(t*14+id)%8;wave=12}
  else if(w.st==='alert')fr=w.t<.25?8:9;
  else if(w.st==='out')fr=w.t<(w.wind||1)*.35?9:10;
  else if(w.st==='lunge')fr=11;
  else if(w.st==='stun'){fr=0;rot=Math.sin(t*18)*.1}
  else if(w.st==='corpse')fr=12;
- else if(w.st==='emerge'){fr=9;const u=Math.min(1,w.t/.9);dy=(1-u)*30;clip=true}
- const k=Math.max(1,Math.round(1.5*T/UN)),bx=(w.st==='burrow'?w.bx:w.x)*T-cX,by=((w.st==='burrow'?w.by:w.y)+.12)*T-cY,img=(w.hurt>0&&w.st!=='corpse')?WSP.white:WSP.img;
+ const k=Math.max(1,Math.round(1.5*T/UN)),bx=w.x*T-cX,by=(w.y+.12)*T-cY,gy=w.gy!=null?w.gy*T-cY:by,sxs=w.st==='coil'?(w.sxs||1):1,img=(w.hurt>0&&w.st!=='corpse')?WSP.white:WSP.img;
  ctx.save();const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
- if(clip){ctx.beginPath();ctx.rect(bx-WRM.W*k*2,by-WRM.H*k*2,WRM.W*k*4,WRM.H*k*2);ctx.clip()}
- ctx.translate(Math.round(bx),Math.round(by));ctx.scale(f*k,k);ctx.rotate(rot);ctx.translate(0,dy);
+ if(clip){ctx.beginPath();ctx.rect(bx-WRM.W*k*2,gy-WRM.H*k*3,WRM.W*k*4,WRM.H*k*3);ctx.clip()}
+ ctx.translate(Math.round(bx),Math.round(by));ctx.scale(f*k*sxs,k);ctx.rotate(rot);ctx.translate(0,dy);
  if(!wave)ctx.drawImage(img,fr*WRM.W,0,WRM.W,WRM.H,-WRM.hx[fr],-WRM.GY,WRM.W,WRM.H);
  else{/* slither: a hump rolls from the tail to the head */const ph=t*wave+id,hx=WRM.hx[fr];for(let sx=0;sx<WRM.W;sx+=2){const d=hx-sx,s=Math.sin(d*.13+ph),hump=s>0?s*s:0,wy=-Math.round(3.6*hump*Math.min(1,Math.max(0,d)/9));
    ctx.drawImage(img,fr*WRM.W+sx,0,2,WRM.H,-hx+sx,-WRM.GY+wy,2,WRM.H)}}
@@ -1922,7 +1933,7 @@ if(/[?&]kid\b/.test(location.search)){const iv=setInterval(()=>{const b=document
 /* ---------- tap to target, rope/ladder placing ---------- */
 let CAM=[0,0],TGT=null,PLACE=null,ETGT=null;
 /* enemy target: tap a worm, spider or bug; every weapon goes for it */
-function eHidden(e){return e.k==='worm'&&['dig','warn','burrow','emerge'].includes(e.r.st)}
+function eHidden(e){return e.k==='worm'&&['dig','warn','burrow'].includes(e.r.st)||e.r.st==='emerge'&&e.r.t<.6}
 function eAlive(e){if(!e)return false;const r=e.r;if(e.k==='worm')return worms.includes(r)&&!['gone','corpse','dead'].includes(r.st);if(e.k==='spider')return spiders.includes(r)&&!['corpse','dead'].includes(r.st);return bugs.includes(r)&&r.hp>0}
 function ePos(e){const r=e.r;if(e.k==='worm'){const s=r.seg&&r.seg[3]||[r.x,r.y];return[(r.x+s[0])/2,(r.y+s[1])/2-.3]}if(e.k==='spider')return[r.x,r.y-.08];return[r.x+r.w/2,r.y+r.h/2]}
 function eTarget(){if(ETGT&&!eAlive(ETGT))ETGT=null;return ETGT&&!eHidden(ETGT)?ETGT:null}
