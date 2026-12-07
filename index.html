@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 5:45 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 5:54 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1920,6 +1920,12 @@ function enemyAt(x,y){let best=null,bd=.95;const tryE=(k,r)=>{const e={k,r};if(!
  for(const w of worms)tryE('worm',w);for(const s of spiders)tryE('spider',s);for(const b of bugs)tryE('bug',b);return best}
 function drawETarget(t,cX,cY){const e=eTarget();if(!e)return;const [x,y]=ePos(e),X=x*T-cX,Y=y*T-cY,R=T*(.55+.05*Math.sin(t*8)),pu=.7+.3*Math.sin(t*6);ctx.save();ctx.strokeStyle=`rgba(255,80,70,${pu})`;ctx.lineWidth=Math.max(2,T*.05);
  ctx.beginPath();ctx.arc(X,Y,R,0,7);ctx.stroke();ctx.lineWidth=Math.max(2,T*.04);ctx.beginPath();for(const a of [0,PI/2,PI,PI*1.5]){ctx.moveTo(X+Math.cos(a)*R*.7,Y+Math.sin(a)*R*.7);ctx.lineTo(X+Math.cos(a)*R*1.3,Y+Math.sin(a)*R*1.3)}ctx.stroke();ctx.restore()}
+/* red outline around the targeted enemy: draw it alone with a hard red shadow pushed out in 8 directions; the normal pass then draws its body on top */
+function drawEOutline(cX,cY,t){const e=eTarget();if(!e)return;const W0=worms,S0=spiders,Wb=webs,G0=globs;ctx.save();
+ try{ctx.shadowColor='rgb(255,48,40)';ctx.shadowBlur=0;const o=Math.max(2,Math.round(2*dpr));
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){ctx.shadowOffsetX=dx*o;ctx.shadowOffsetY=dy*o;
+   if(e.k==='worm'){worms=[e.r];drawWorms(cX,cY,t,e.r.st==='latch')}else if(e.k==='spider'){spiders=[e.r];webs=[];globs=[];drawSpiders(cX,cY,t)}else drawBug(e.r,cX,cY)}}
+ finally{worms=W0;spiders=S0;webs=Wb;globs=G0;ctx.restore()}}
 function faceEnemy(maxd){const e=eTarget();if(!e)return null;const [x,y]=ePos(e),dx=x-(P.x+P.w/2);if(Math.abs(dx)>maxd||Math.abs(y-(P.y+P.h/2))>maxd)return null;if(Math.abs(dx)>.05)P.face=dx>0?1:-1;return[x,y]}
 function scr2w(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left+CAM[0])/T,(e.clientY-r.top+CAM[1])/T]}
 function tileSolid(bx,by){for(let j=0;j<CS;j++)for(let i=0;i<CS;i++){const cx=bx*CS+i,cy=by*CS+j;if(cx>=0&&cx<CW&&cy>=0&&cy<CH&&map[cy*CW+cx])return[(cx+.5)/CS,(cy+.5)/CS]}return null}
@@ -2439,7 +2445,7 @@ function draw(t,dt){
  drawStakes(cX,cY);
   ctx.strokeStyle='#c3c8d0';ctx.beginPath();ctx.moveTo(x,y0r);ctx.lineTo(x,y0r+T*.15);ctx.arc(x-T*.08,y0r+T*.02,T*.08,PI/2,PI);ctx.moveTo(x,y0r+T*.15);ctx.arc(x+T*.08,y0r+T*.02,T*.08,PI/2,0,true);ctx.stroke()}
  for(const f of falling){ctx.fillStyle=PAT[mat(f.t)];ctx.fillRect(R(f.cx*c-cX),R(f.y*c-cY),Math.ceil(c),Math.ceil(c))}
- for(const b of bugs)if(Math.abs(b.y-P.y)<24)drawBug(b,cX,cY);
+ drawEOutline(cX,cY,t);for(const b of bugs)if(Math.abs(b.y-P.y)<24)drawBug(b,cX,cY);
  drawTorches(cX,cY,t);drawWorms(cX,cY,t,false);drawSpiders(cX,cY,t);
  const Q=choose(t);fadeT=Math.min(1,fadeT+dt/.15);
  if(P.tether&&P.mode==='normal'&&Q&&!P.digging){Q.hF=[13,-72];Q.held=null}
@@ -2472,7 +2478,7 @@ function draw(t,dt){
  const s=T/32;ctx.fillStyle='#ff4a3a';for(const b of bugs)if(Math.abs(b.y-P.y)<24){const ex=(b.x+b.w/2)*T-cX+b.dir*14*s,ey=(b.y+b.h)*T-cY-7.5*s;ctx.fillRect(ex-1.2*s,ey,2*s,2*s)}
  ctx.font=`600 ${Math.round(T*.4)}px 'Pixelify Sans',system-ui,sans-serif`;ctx.textAlign='left';
  for(const f of floats){ctx.globalAlpha=Math.min(1,f.l*2);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x*T-cX,f.y*T-cY)}ctx.globalAlpha=1;
- drawTarget(t,cX,cY);drawETarget(t,cX,cY);drawPlace(t,cX,cY);if(!TGT)drawWhipAim(t,cX,cY);if(P.hasTools&&P.mode==='normal'&&!P.whipT){const A=digAim();if(A){const c=T/CS,set=new Set(),x0=Math.floor((A.p[0]-A.rx)*CS),x1=Math.floor((A.p[0]+A.rx)*CS),y0=Math.floor((A.p[1]-A.ry)*CS),y1=Math.floor((A.p[1]+A.ry)*CS);
+ drawTarget(t,cX,cY);drawPlace(t,cX,cY);if(!TGT)drawWhipAim(t,cX,cY);if(P.hasTools&&P.mode==='normal'&&!P.whipT){const A=digAim();if(A){const c=T/CS,set=new Set(),x0=Math.floor((A.p[0]-A.rx)*CS),x1=Math.floor((A.p[0]+A.rx)*CS),y0=Math.floor((A.p[1]-A.ry)*CS),y1=Math.floor((A.p[1]+A.ry)*CS);
   for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){if(cx<0||cx>=CW||cy<0||cy>=CH)continue;const v=map[cy*CW+cx];if(!v||v===4)continue;if(Math.hypot(((cx+.5)/CS-A.p[0])/A.rx,((cy+.5)/CS-A.p[1])/A.ry)>1)continue;set.add(cy*CW+cx)}
   if(set.size){const pu=.55+.25*Math.sin(t*5),R=Math.round;ctx.fillStyle=`rgba(255,240,200,${P.digging?.16:.08})`;ctx.beginPath();for(const k of set){const cx=k%CW,cy=k/CW|0;ctx.rect(R(cx*c-cX),R(cy*c-cY),R((cx+1)*c-cX)-R(cx*c-cX),R((cy+1)*c-cY)-R(cy*c-cY))}ctx.fill();
    ctx.strokeStyle=`rgba(255,240,200,${P.digging?.95:pu})`;ctx.lineWidth=Math.max(1.5,T*.035);ctx.lineCap='square';ctx.beginPath();
