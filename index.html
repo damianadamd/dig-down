@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:24 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 8:27 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1505,7 +1505,7 @@ function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(
 function whipTick(dt){if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipResolve();if(P.whipT>.52)P.whipT=0}
 // --- swinging ---
 function startSwing(a){P.biteFx=.45;{const cx=Math.floor(a.x*CS),cy=Math.floor(a.y*CS);for(let i=0;i<7;i++)parts.push({k:3,x:a.x+(Math.random()-.5)*.15,y:a.y+(Math.random()-.5)*.15,vx:(Math.random()-.5)*2.2,vy:-Math.random()*1.8,c:['#7a4f30','#4a2e1c','#9a6a44'][i%3],l:4});dustAt(a.x,a.y,4)}if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y)+.5)};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
-function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.climbing>0)P.climbing-=dt;
+function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}P.climbWall=!canFit(P.x+(P.face||1)*.14,P.y+.2,P.w,P.h-.4);if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.climbing>0)P.climbing-=dt;
  if(iy>-.25)P.climbLock=0;const climbing=iy<-.4&&!P.climbLock,MINL=.85;
  // at the top of the whip with a ledge in reach: scramble the last bit and grab it
  if(climbing&&s.L<=MINL+.05&&ledgeFor(s.a)){climbRope(s,1.3*dt);if(Math.abs(ix)>.3)P.face=Math.sign(ix);return}
@@ -1531,7 +1531,7 @@ function whipPose(t,a){const P2=base(),lx=Math.abs(Math.cos(a)),ly=Math.sin(a),s
 function climbPose(){const P2=base(),ph=P.climbPh||0,s=Math.sin(ph*2*PI);
  // hand over hand: each hand reaches high, grips, then pulls down to chin height while the other reaches past it
  const hand=o=>{const u=((ph+o)%1+1)%1;return u<.6?-76+u/.6*18:-58-(u-.6)/.4*18},hx=o=>{const u=((ph+o)%1+1)%1;return u<.6?13:14};
- P2.hF=[hx(0),hand(0)];P2.hB=[hx(.5)-2,hand(.5)];P2.hip=[-1,-34+Math.abs(s)*2.5];P2.ln=.04+s*.03;P2.fF=[8,-6-Math.max(0,s)*12];P2.fB=[6,-4-Math.max(0,-s)*12];P2.look=-.55;return P2}
+ P2.hF=[hx(0),hand(0)];P2.hB=[hx(.5)-2,hand(.5)];P2.hip=[-1,-34+Math.abs(s)*2.5];P2.ln=.04+s*.03;if(P.climbWall){P2.fF=[9,-6-Math.max(0,s)*12];P2.fB=[7,-4-Math.max(0,-s)*12]}else{P2.fF=[4,-3-Math.max(0,s)*9];P2.fB=[2,-1-Math.max(0,-s)*9];P2.hip=[1,-33+Math.abs(s)*2]}P2.look=-.35;return P2}
 function swingPose(t){if(P.climbing>0)return climbPose();const P2=base(),s=P.sw,k=Math.sin(t*2);P2.hF=[13,-72];P2.hB=[11,-64];P2.hip=[0,-33];P2.ln=s?-s.th*.35:0;P2.fF=[4+k*2,1];P2.fB=[-3-k*2,-3];P2.look=-.3;return P2}
 // --- drawing the whip ---
 /* ---------- whip rendering (pixel layer matching the miner) ---------- */
@@ -1552,16 +1552,16 @@ const SPAL={k:'#0e0a08',i:'#4a4e55',r:'#9aa0a8',l:'#eef2f5',S:'#b9c0c8',s:'#7c83
 function spadeAt(q,x,y,ang,embed){q.save();q.translate(Math.round(x),Math.round(y));q.rotate(ang);q.scale(1.1,1.1);q.translate(embed?-7:-2,-4);for(let r=0;r<SPADE.length;r++){const row=SPADE[r];for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.')continue;if(embed&&c>8)continue;q.fillStyle=SPAL[ch];q.fillRect(c,r,1.02,1.02)}}q.restore()}
 function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0,-40])}catch(e){return}
  const k=wLayer(),X=x=>(x*T-cX)/k,Y=y=>(y*T-cY)/k,q=wlx;let pts=null,anchor=null,embed=false,slack=0;
- if((P.mode==='swing'&&P.sw)||P.tether){const A=P.sw?P.sw.a:P.tether.a;anchor=A;embed=true;const d=Math.hypot(A.x-hand[0],A.y-hand[1]),L=P.sw?P.sw.L:P.tether.L;slack=Math.max(0,L-d);
-  const n=16,bf=P.biteFx||0;pts=[];for(let i=0;i<=n;i++){const u=i/n;let x=hand[0]+(A.x-hand[0])*u,y=hand[1]+(A.y-hand[1])*u;y+=Math.sin(u*PI)*Math.min(.9,slack*.6);
-   if(bf>0){const nx=-(A.y-hand[1])/(d||1),ny=(A.x-hand[0])/(d||1),amp=bf*.5*Math.sin(u*PI)*Math.sin(u*14-t*40);x+=nx*amp;y+=ny*amp}pts.push([X(x),Y(y)])}
-  // spare whip dangles from the hand while climbing
-  const spare=Math.max(0,WTOT-L-.2);if(spare>.15){const tl=Math.min(2.2,spare),sw=Math.sin(t*2.2)*.1+(P.sw?-P.sw.om*.08:0),tail=[];
-   if(P.climbing>0){const cx=P.x+P.w/2+P.face*.04,hipY=P.y+P.h*.58,feetY=P.y+P.h,end=feetY+Math.max(.2,tl-(feetY-hand[1]));
-    tail.push([X(hand[0]),Y(hand[1])]);for(let i=1;i<=4;i++){const u=i/4;tail.push([X(hand[0]+(cx-hand[0])*u),Y(hand[1]+(hipY-hand[1])*u)])}
-    for(let i=1;i<=5;i++){const u=i/5;tail.push([X(cx+Math.sin(t*1.8+u*2)*.05*u+sw*u*u),Y(hipY+(end-hipY)*u)])}}
-   else{const m=8;for(let i=0;i<=m;i++){const u=i/m;tail.push([X(hand[0]+Math.sin(u*2+t*1.7)*.06*u+sw*u*u*tl),Y(hand[1]+u*Math.min(1.6,tl))])}}
-   whipStroke(q,tail,1.2,.8,t)}}
+ if((P.mode==='swing'&&P.sw)||P.tether){const A=P.sw?P.sw.a:P.tether.a;anchor=A;embed=true;let h2=hand;try{h2=mm.toW(mm.r.hB||mm.r.hF)}catch(e){}
+  const up=hand[1]<=h2[1]?hand:h2,lo=up===hand?h2:hand;const d=Math.hypot(A.x-up[0],A.y-up[1]),L=P.sw?P.sw.L:P.tether.L;slack=Math.max(0,L-d);
+  const n=14,bf=P.biteFx||0;pts=[];for(let i=0;i<=n;i++){const u=i/n;let x=up[0]+(A.x-up[0])*u,y=up[1]+(A.y-up[1])*u;y+=Math.sin(u*PI)*Math.min(.9,slack*.6);
+   if(bf>0){const nx=-(A.y-up[1])/(d||1),ny=(A.x-up[0])/(d||1),amp=bf*.5*Math.sin(u*PI)*Math.sin(u*14-t*40);x+=nx*amp;y+=ny*amp}pts.push([X(x),Y(y)])}
+  const spare=Math.max(0,WTOT-L-.2),tail=[[X(up[0]),Y(up[1])],[X(lo[0]),Y(lo[1])]];const tl=Math.min(2.2,spare+.3),sw=Math.sin(t*2.2)*.1+(P.sw?-P.sw.om*.08:0);
+  if(P.climbing>0&&!P.tether){const cx=P.x+P.w/2+P.face*.06,hipY=P.y+P.h*.58,feetY=P.y+P.h,end=Math.max(feetY+.2,lo[1]+tl);
+   for(let i=1;i<=3;i++){const u=i/3;tail.push([X(lo[0]+(cx-lo[0])*u),Y(lo[1]+(hipY-lo[1])*u)])}for(let i=1;i<=5;i++){const u=i/5;tail.push([X(cx+Math.sin(t*1.8+u*2)*.05*u+sw*u*u),Y(hipY+(end-hipY)*u)])}}
+  else{for(let i=1;i<=7;i++){const u=i/7;tail.push([X(lo[0]+Math.sin(u*2+t*1.7)*.06*u+sw*u*u*tl),Y(lo[1]+u*Math.min(1.6,tl))])}}
+  whipStroke(q,tail,1.2,.8,t);const te=tail[tail.length-1],tp=tail[tail.length-2];q.strokeStyle='#120904';q.lineWidth=3;q.lineCap='butt';q.beginPath();q.moveTo(te[0],te[1]);q.lineTo(te[0]+(te[0]-tp[0])*.6,te[1]+(te[1]-tp[1])*.6);q.stroke();q.strokeStyle='#3e2410';q.lineWidth=1.6;q.stroke();
+  P._fists=[[X(lo[0]),Y(lo[1])],[X(up[0]),Y(up[1])]]}
  else if(P.whipT>0){const w=P.whipT,dx=Math.cos(P.whipA),dy=Math.sin(P.whipA),Lw=P.whipLen||WL,n=18,F=P.face||1;pts=[];
   if(P.whipLow){for(let i=0;i<=n;i++){const u=i/n;let x,y;if(w<.2){const kk=w/.2;x=hand[0]-F*u*1.1*kk;y=hand[1]-.25*kk+u*u*1.0}else if(w<.32){const kk=Math.min(1,(w-.2)/.07),l=Lw*kk;x=hand[0]+dx*l*u;y=hand[1]+dy*l*u}else{const kk=1-Math.min(1,(w-.32)/.2),l=Lw*kk;x=hand[0]+dx*l*u;y=hand[1]+dy*l*u+Math.sin(u*PI)*.35*(1-kk)}pts.push([X(x),Y(y)])}}
   else{const TAU=2*PI,aL=F>0?P.whipA:PI-P.whipA;let tgt=((aL%TAU)+TAU)%TAU;if(tgt<4)tgt+=TAU;const UP=1.5*PI,BACK=PI+.2;let phi,len,lag;
@@ -1572,7 +1572,7 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
    for(let i=0;i<=n;i++){const u=i/n,ang=phi-lag*Math.pow(u,1.4),l=len*u;let lx=0,ly=0;const st=len/n;for(let j=1;j<=i;j++){const aj=phi-lag*Math.pow(j/n,1.4);lx+=Math.cos(aj)*st;ly+=Math.sin(aj)*st}
     if(w>=.3)ly+=Math.sin(u*PI)*.25*Math.min(1,(w-.3)/.22);pts.push([X(hand[0]+lx*F),Y(hand[1]+ly)])}}}
  if(!pts){return}
- const n=pts.length-1;whipStroke(q,pts,1.5,1,t);const d0=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]],dl=Math.hypot(d0[0],d0[1])||1;whipHandle(q,pts[0],[d0[0]/dl,d0[1]/dl]);
+ const n=pts.length-1;whipStroke(q,pts,1.5,1,t);const d0=[pts[1][0]-pts[0][0],pts[1][1]-pts[0][1]],dl=Math.hypot(d0[0],d0[1])||1;if(anchor&&P._fists){for(const f of P._fists){const X0=Math.round(f[0]),Y0=Math.round(f[1]);q.fillStyle='#000';q.fillRect(X0-2,Y0-2,4,4);q.fillStyle='#da7e59';q.fillRect(X0-1,Y0-1,2,2);q.fillStyle='#f1af7a';q.fillRect(X0-1,Y0-1,1,1)}P._fists=null}else whipHandle(q,pts[0],[d0[0]/dl,d0[1]/dl]);
  const e=pts[n],p2=pts[Math.max(0,n-2)],ang=Math.atan2(e[1]-p2[1],e[0]-p2[0]);spadeAt(q,e[0],e[1],ang,embed);
  if(P.crackFx>0&&P.whipT>0){q.strokeStyle=`rgba(255,245,210,${Math.min(1,P.crackFx*10)})`;q.lineWidth=1;q.beginPath();q.arc(e[0],e[1],Math.max(2,(.09-P.crackFx)*90/k*T/30),0,7);q.stroke()}
  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(wlc,0,0,wlc.width*k,wlc.height*k);ctx.imageSmoothingEnabled=sm}
