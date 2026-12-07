@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:06 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 6, 7:18 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1465,15 +1465,15 @@ function drawAnchors(cX,cY){{const it=items.find(q=>q.k==='whip');if(it&&!it.tak
 // --- whip attack ---
 const WL=2.6,WLU=4.2;
 function whipAimCalc(ix,iy,mag){let a,low=0;if(mag>.3){a=Math.round(Math.atan2(iy,ix)/(PI/4))*(PI/4);if((P.ground||P.state==='crouch')&&Math.sin(a)>.1){const sx=Math.cos(a);a=Math.abs(sx)>.1?(sx>0?0:PI):(P.face>0?0:PI);low=1}}else a=P.face>0?0:PI;if(P.state==='crouch'&&Math.abs(Math.sin(a))<.1)low=1;return{a,low}}
-function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;let W=whipAimCalc(ix,iy,mag);const tc=TGT&&tgtCheck();if(tc&&!tc.far)W={a:tc.a,low:0};const a=W.a;P.whipLow=W.low;
+function whipStart(ix,iy,mag){if(P.whipT>0||P.mode!=='normal'||P.blocking||P.state==='prone')return;let W=whipAimCalc(ix,iy,mag);const tc=TGT&&tgtCheck();P.whipTgt=null;if(tc){W={a:tc.a,low:0};P.whipTgt={x:TGT.x,y:TGT.y}}const a=W.a;P.whipLow=W.low;
  if(Math.abs(Math.cos(a))>.1)P.face=Math.cos(a)>0?1:-1;P.whipA=a;P.whipT=.001;P.whipHit=0;sfx('whoosh')}
 function whipOrigin(low){if(low===undefined)low=P.whipLow;return low?[P.x+P.w/2+P.face*.15,P.y+P.h-.32]:[P.x+P.w/2+P.face*.12,P.y+(P.state==='crouch'?.35:.42)]}
-function whipResolve(){const [ox,oy]=whipOrigin(),dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;
+function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA);let len=WL;const tgtUp=P.whipTgt&&P.whipTgt.y<P.y+.3;
  for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;for(let i=0;i<5;i++)parts.push({k:0,x:ox+dx*s,y:oy+dy*s,vx:-dx*2+(Math.random()-.5)*2,vy:-dy*2-Math.random()*2,c:'#ffe7a0',l:.25,r:0,s:.02});break}
  P.whipLen=len;const tx=ox+dx*len,ty=oy+dy*len;sfx('crack');P.crackFx=.09;parts.push({k:1,x:tx,y:ty,vx:0,vy:-.2,s:.18,l:.4});for(let i=0;i<7;i++)parts.push({k:0,x:tx,y:ty,vx:(Math.random()-.5)*4+dx*2,vy:(Math.random()-.5)*4+dy*2,c:i%2?'#fff4d0':'#ffd27a',l:.18,r:0,s:.02});if(P.whipLow)for(let i=0;i<5;i++)parts.push({k:1,x:ox+dx*(.6+i*.4),y:oy+.25,vx:dx*.5,vy:-.3,s:.1,l:.4});
  // swing anchor?
- if(dy<-.3){let best=null,bd=.62;for(const a of anchors){const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;best=a}}if(best){startSwing(best);return}
-  {let gl=len<WL-.01?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7){const ax=ox+dx*(gl-.06),ay=oy+dy*(gl-.06);if(ay<P.y+.1){if(hookable(ox+dx*(gl+.05),oy+dy*(gl+.05))){startSwing({x:ax,y:ay,rock:1});return}hookBounce(ax,ay,dx,dy)}}}}
+ if(dy<-.3||(tgtUp&&dy<-.05)){let best=null,bd=P.whipTgt?0:.62;for(const a of anchors){if(P.whipTgt&&Math.hypot(a.x-P.whipTgt.x,a.y-P.whipTgt.y)<.45){best=a;break}const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;best=a}}if(best){startSwing(best);return}
+  {let gl=len<WL-.01?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7){const ax=ox+dx*(gl-.06),ay=oy+dy*(gl-.06);if(ay<P.y+(P.whipTgt?.35:.1)){if(hookable(ox+dx*(gl+.05),oy+dy*(gl+.05))){startSwing({x:ax,y:ay,rock:1});return}hookBounce(ax,ay,dx,dy)}}}}
  const seg=(x,y,w,h)=>{for(let s=.3;s<=len;s+=.1){const px=ox+dx*s,py=oy+dy*s;if(px>x&&px<x+w&&py>y&&py<y+h)return s}return -1};
  let hit=false;
  for(const s of spiders){if(s.st==='corpse'||s.st==='dead'||s.hurt>0)continue;const d=seg(s.x-.32,s.y-.3,.64,.45);if(d<0)continue;hit=true;
@@ -1669,10 +1669,10 @@ function selectAt(x,y){let cx=Math.floor(x*CS),cy=Math.floor(y*CS);if(TGT&&TGT.c
  if(!solidC(cx,cy)){let best=null,bd=9;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const qx=cx+i,qy=cy+j;if(!solidC(qx,qy))continue;const d=Math.hypot((qx+.5)/CS-x,(qy+.5)/CS-y);if(d<bd){bd=d;best=[qx,qy]}}if(!best){TGT=null;return}[cx,cy]=best}
  TGT={cx,cy,x:(cx+.5)/CS,y:(cy+.5)/CS};sfx('tick')}
 function tgtCheck(){if(!TGT)return null;if(!solidC(TGT.cx,TGT.cy)){TGT=null;return null}
- const [ox,oy]=whipOrigin(0),dx=TGT.x-ox,dy=TGT.y-oy,d=Math.hypot(dx,dy);if(d>10){TGT=null;return null}const ux=dx/d,uy=dy/d,up=uy<-.3,reach=up?WLU:WL;
+ const [ox,oy]=whipOrigin(0),dx=TGT.x-ox,dy=TGT.y-oy,d=Math.hypot(dx,dy);if(d>10){TGT=null;return null}const ux=dx/d,uy=dy/d,up=uy<-.1&&TGT.y<P.y+.3,reach=up?WLU:WL;
  let hit=null;for(let s=.3;s<=Math.min(d+.3,reach);s+=.04)if(solidT(ox+ux*s,oy+uy*s)){hit=s;break}
  const ok=hit!=null&&((Math.floor((ox+ux*hit)*CS)===TGT.cx&&Math.floor((oy+uy*hit)*CS)===TGT.cy)||Math.abs(hit-d)<.3);
- return{ok,up,grab:ok&&up&&oy+uy*hit<P.y+.1&&hookable(ox+ux*(hit+.03),oy+uy*(hit+.03)),a:Math.atan2(uy,ux),far:d>reach}}
+ return{ok,up,grab:ok&&up&&oy+uy*hit<P.y+.35&&hookable(ox+ux*(hit+.03),oy+uy*(hit+.03)),a:Math.atan2(uy,ux),far:d>reach}}
 function drawTarget(t,cX,cY){if(!TGT)return;const c=tgtCheck();if(!TGT)return;const cs=T/CS,X=Math.round(TGT.cx*cs-cX)+.5,Y=Math.round(TGT.cy*cs-cY)+.5,s=Math.round(cs)-1,pu=.65+.3*Math.sin(t*6);
  const col=c&&c.ok?(c.up?(c.grab?'140,230,255':'230,110,90'):'255,226,160'):'230,110,90';ctx.save();ctx.fillStyle=`rgba(${col},.25)`;ctx.fillRect(X,Y,s,s);ctx.strokeStyle=`rgba(${col},${pu})`;ctx.lineWidth=Math.max(2,T*.045);ctx.strokeRect(X,Y,s,s);
  const g=Math.max(3,cs*.35),L=cs*.35;ctx.lineWidth=Math.max(2,T*.04);ctx.beginPath();for(const [a,b,dx,dy] of [[X-g,Y-g,1,1],[X+s+g,Y-g,-1,1],[X-g,Y+s+g,1,-1],[X+s+g,Y+s+g,-1,-1]]){ctx.moveTo(a,b+dy*L);ctx.lineTo(a,b);ctx.lineTo(a+dx*L,b)}ctx.stroke();ctx.restore()}
