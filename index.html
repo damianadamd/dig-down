@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 6:58 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 7:12 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -1607,7 +1607,7 @@ function drawAmbientEyes(cX,cY,t){ctx.globalCompositeOperation='lighter';for(con
 /* ---------- tools: item button, tool ring, Dad's whip ---------- */
 ICON.whip='<path d="M4 20c2.5-.4 4-2.4 3.4-5.2S5 9.8 7.4 7.6s6.6-1.6 8.3.4.8 5-2 5.6-5.2.6-4.8 3 3.8 3 6.4 1.8"/><path d="M15.7 8l4.8-4.5"/>';
 const TOOLS={sling:{n:'Slingshot',ic:'target'},whip:{n:"Dad's whip",ic:'whip'}};
-let owned=['sling'],equip='sling',TSC=1,hitStop=0,anchors=[];
+let WH=false,owned=['sling'],equip='sling',TSC=1,hitStop=0,anchors=[];
 function setEquip(k){equip=k;setLbl('bShoot',TOOLS[k].n,TOOLS[k].ic)}
 function useItem(){if(equip==='sling')I.shoot=true;else if(equip==='whip')I.whip=true}
 // --- item button: tap = use, hold = tool ring ---
@@ -1618,11 +1618,11 @@ function useItem(){if(equip==='sling')I.shoot=true;else if(equip==='whip')I.whip
  const mark=()=>{if(!ring)return;for(const b of ring.children)b.classList.toggle('sel',b.dataset.k===sel)};
  const pick=e=>{if(!ring)return;let best=null,bd=1e9;for(const b of ring.children){const r=b.getBoundingClientRect(),d=Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2));if(d<bd){bd=d;best=b}}const r0=ib.getBoundingClientRect();if(Math.hypot(e.clientX-(r0.left+r0.width/2),e.clientY-(r0.top+r0.height/2))>34&&best){sel=best.dataset.k;mark()}};
  const close=ok=>{if(!ring)return;if(ok&&sel&&sel!==equip){setEquip(sel);sfx('pick');say(TOOLS[sel].n,true,true)}ring.remove();ring=null;TSC=1};
- ib.addEventListener('pointerdown',e=>{e.preventDefault();ib.setPointerCapture(e.pointerId);ib.classList.add('on');t0=performance.now();hold=setTimeout(open,280)});
- ib.addEventListener('pointermove',pick);
- ib.addEventListener('pointerup',e=>{clearTimeout(hold);ib.classList.remove('on');if(ring)close(true);else if(performance.now()-t0<420)useItem()});
- ib.addEventListener('pointercancel',()=>{clearTimeout(hold);ib.classList.remove('on');close(false)});
- addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat)return;if(k==='f'){useItem()}if(k==='g'||k==='tab'){e.preventDefault();const i=owned.indexOf(equip);setEquip(owned[(i+1)%owned.length]);say(TOOLS[equip].n,true,true)}})}
+ ib.addEventListener('pointerdown',e=>{e.preventDefault();ib.setPointerCapture(e.pointerId);ib.classList.add('on');t0=performance.now();if(equip==='whip'){WH=true;useItem()}else hold=setTimeout(open,280)});
+ ib.addEventListener('pointermove',e=>{if(!ring){const r0=ib.getBoundingClientRect();if(Math.hypot(e.clientX-(r0.left+r0.width/2),e.clientY-(r0.top+r0.height/2))>48){clearTimeout(hold);WH=false;open()}}pick(e)});
+ ib.addEventListener('pointerup',e=>{clearTimeout(hold);ib.classList.remove('on');WH=false;if(ring)close(true);else if(equip!=='whip'&&performance.now()-t0<420)useItem()});
+ ib.addEventListener('pointercancel',()=>{clearTimeout(hold);ib.classList.remove('on');WH=false;close(false)});
+ addEventListener('keyup',e=>{if(e.key.toLowerCase()==='f')WH=false});addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat)return;if(k==='f'){WH=true;useItem()}if(k==='g'||k==='tab'){e.preventDefault();const i=owned.indexOf(equip);setEquip(owned[(i+1)%owned.length]);say(TOOLS[equip].n,true,true)}})}
 // --- anchors: old roots hanging from cave ceilings ---
 function initAnchors(){anchors=[];for(let cy=FLOOR*CS+6;cy<(TH-4)*CS;cy+=2)for(let cx=4;cx<CW-4;cx+=2){const i=cy*CW+cx;if(map[i]||!map[i-CW])continue;let f=0;while(f<10&&!map[i+CW*(f+1)])f++;if(f<9)continue;
   const x=(cx+.5)/CS,y=cy/CS+.12;if(hsh(cx,cy)%9!==0)continue;if(anchors.some(a=>Math.abs(a.x-x)<3.2&&Math.abs(a.y-y)<3))continue;anchors.push({x,y})}
@@ -1641,8 +1641,8 @@ function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(
  for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;for(let i=0;i<5;i++)parts.push({k:0,x:ox+dx*s,y:oy+dy*s,vx:-dx*2+(Math.random()-.5)*2,vy:-dy*2-Math.random()*2,c:'#ffe7a0',l:.25,r:0,s:.02});break}
  P.whipLen=len;const tx=ox+dx*len,ty=oy+dy*len;sfx('crack');P.crackFx=.09;parts.push({k:1,x:tx,y:ty,vx:0,vy:-.2,s:.18,l:.4});for(let i=0;i<7;i++)parts.push({k:0,x:tx,y:ty,vx:(Math.random()-.5)*4+dx*2,vy:(Math.random()-.5)*4+dy*2,c:i%2?'#fff4d0':'#ffd27a',l:.18,r:0,s:.02});if(P.whipLow)for(let i=0;i<5;i++)parts.push({k:1,x:ox+dx*(.6+i*.4),y:oy+.25,vx:dx*.5,vy:-.3,s:.1,l:.4});
  // swing anchor?
- if((dy<-.3||tgtUp)&&!P.whipE){let best=null,bd=P.whipTgt?0:.62;for(const a of anchors){if(P.whipTgt&&Math.hypot(a.x-P.whipTgt.x,a.y-P.whipTgt.y)<.45){best=a;break}const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)))-(a.prop?.25:0);if(ang<bd){bd=ang;best=a}}if(best){startSwing(best);return}
-  {let gl=len<WL-.01?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7){const ax=ox+dx*(gl-.06),ay=oy+dy*(gl-.06);if(ay<P.y+(P.whipTgt?P.h+.25:.1)){if(hookable(ox+dx*(gl+.05),oy+dy*(gl+.05))){startSwing({x:ax,y:ay,rock:1});return}hookBounce(ax,ay,dx,dy)}}}}
+ if((dy<-.3||tgtUp)&&!P.whipE){let best=null,bd=P.whipTgt?0:.62;for(const a of anchors){if(P.whipTgt&&Math.hypot(a.x-P.whipTgt.x,a.y-P.whipTgt.y)<.45){best=a;break}const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)))-(a.prop?.25:0);if(ang<bd){bd=ang;best=a}}if(best&&WH){startSwing(best);return}
+  {let gl=len<WL-.01?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7){const ax=ox+dx*(gl-.06),ay=oy+dy*(gl-.06);if(ay<P.y+(P.whipTgt?P.h+.25:.1)){if(hookable(ox+dx*(gl+.05),oy+dy*(gl+.05))){if(WH){startSwing({x:ax,y:ay,rock:1});return}}else hookBounce(ax,ay,dx,dy)}}}}
  const seg=(x,y,w,h)=>{for(let s=.3;s<=len;s+=.1){const px=ox+dx*s,py=oy+dy*s;if(px>x&&px<x+w&&py>y&&py<y+h)return s}return -1};
  let hit=false;
  for(const s of spiders){if(s.st==='corpse'||s.st==='dead'||s.hurt>0)continue;const d=seg(s.x-.32,s.y-.3,.64,.45);if(d<0)continue;hit=true;
@@ -1659,13 +1659,14 @@ function whipResolve(){let [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(
 function whipPre(){const [ox,oy]=whipOrigin();if(P.whipTgt)P.whipA=Math.atan2(P.whipTgt.y-oy,P.whipTgt.x-ox);if(P.whipE&&eAlive(P.whipE)&&!eHidden(P.whipE)){const [ex,ey]=ePos(P.whipE);P.whipA=Math.atan2(ey-oy,ex-ox)}const dx=Math.cos(P.whipA),dy=Math.sin(P.whipA),R=(dy<-.3||P.whipTgt)?WLU:WL;let len=WL;for(let s=.3;s<=R;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;break}P.whipLen=len}
 function whipTick(dt){if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.crackFx>0)P.crackFx-=dt;if(!(P.whipT>0))return;const b=P.whipT;P.whipT+=dt;if(b<.2&&P.whipT>=.2)whipPre();if(b<.3&&P.whipT>=.3)whipResolve();if(P.whipT>.52)P.whipT=0}
 // --- swinging ---
-function startSwing(a){P.biteFx=.45;if(a.prop){for(let i=0;i<6;i++)parts.push({k:0,x:a.x,y:a.y,vx:(Math.random()-.5)*3,vy:-Math.random()*2,c:i%2?'#fff4d0':'#c3c8d0',l:.3,r:0,s:.02})}else{const cx=Math.floor(a.x*CS),cy=Math.floor(a.y*CS);for(let i=0;i<7;i++)parts.push({k:3,x:a.x+(Math.random()-.5)*.15,y:a.y+(Math.random()-.5)*.15,vx:(Math.random()-.5)*2.2,vy:-Math.random()*1.8,c:['#7a4f30','#4a2e1c','#9a6a44'][i%3],l:4});dustAt(a.x,a.y,4)}if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y)+.5)};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Hold up to climb, jump to kick up. Whip button lets go.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx/L)*.8};P.vy=0;P.ground=false;sfx('crack');say('Got it!',true,true)}
+function startSwing(a){P.biteFx=.45;if(a.prop){for(let i=0;i<6;i++)parts.push({k:0,x:a.x,y:a.y,vx:(Math.random()-.5)*3,vy:-Math.random()*2,c:i%2?'#fff4d0':'#c3c8d0',l:.3,r:0,s:.02})}else{const cx=Math.floor(a.x*CS),cy=Math.floor(a.y*CS);for(let i=0;i<7;i++)parts.push({k:3,x:a.x+(Math.random()-.5)*.15,y:a.y+(Math.random()-.5)*.15,vx:(Math.random()-.5)*2.2,vy:-Math.random()*1.8,c:['#7a4f30','#4a2e1c','#9a6a44'][i%3],l:4});dustAt(a.x,a.y,4)}if(P.ground&&P.mode==='normal'){const hx=P.x+P.w/2,hy=P.y+.12;P.tether={a,L:Math.max(.9,Math.hypot(hx-a.x,hy-a.y)+.5)};P.climbLock=1;P.whipT=0;sfx('crack');say('Got it! Keep holding the whip. Up climbs, let go to drop.',true,true);return}const hx=P.x+P.w/2,hy=P.y+.12;let fl=a.y+.5;while(fl<a.y+8&&!solidT(a.x,fl))fl+=.05;const L=Math.max(1.1,Math.min(Math.hypot(hx-a.x,hy-a.y),fl-a.y-(P.h-.12)-.25));P.climbLock=1;P.mode='swing';P.whipT=0;P.sw={a,L,th:Math.atan2(hx-a.x,hy-a.y),om:(P.vx*Math.cos(Math.atan2(hx-a.x,hy-a.y))-P.vy*Math.sin(Math.atan2(hx-a.x,hy-a.y)))/L*.9};P.vy=0;P.ground=false;P.fling=0;sfx('crack')}
 function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}P.climbWall=!canFit(P.x+(P.face||1)*.14,P.y+.2,P.w,P.h-.4);if(P.biteFx>0)P.biteFx-=dt*1.6;if(P.climbing>0)P.climbing-=dt;
  if(iy>-.25)P.climbLock=0;const climbing=iy<-.4&&!P.climbLock,MINL=.85;
  // at the top of the whip with a ledge in reach: scramble the last bit and grab it
  if(climbing&&s.L<=MINL+.05&&ledgeFor(s.a)){climbRope(s,1.3*dt);if(Math.abs(ix)>.3)P.face=Math.sign(ix);return}
  const pump=Math.abs(ix)>.25?(Math.sign(ix)===Math.sign(s.om)||Math.abs(s.om)<.25?7.5:4):0;
- s.om+=(-26/s.L*Math.sin(s.th))*dt+Math.sign(ix)*pump*dt*Math.max(.35,Math.cos(s.th));s.om*=Math.pow(climbing?.55:.78,dt);
+ s.om+=(-26/s.L*Math.sin(s.th))*dt+Math.sign(ix)*pump*dt*Math.max(.35,Math.cos(s.th));s.om*=Math.pow(climbing?.55:.78,dt);s.om=Math.max(-4.2,Math.min(4.2,s.om));
+ if(iy>.45&&!climbing&&!jump)s.L=Math.min(WLU,s.L+1.8*dt);
  const L0=s.L;if(climbing){const ph=((P.climbPh||0)%1+1)%1,m=P.climbWall?1:(ph>=.35&&ph<.75?2.5:.05);s.L=Math.max(MINL,s.L-1.3*dt*m);s.om*=L0/s.L;P.climbPh=(P.climbPh||0)+dt*(P.climbWall?1.3:1.05);P.climbing=.18}
  const at=(th,L)=>{const hx=s.a.x+L*Math.sin(th),hy=s.a.y+L*Math.cos(th);return canFit(hx-P.w/2,hy-.12,P.w,P.h)?[hx-P.w/2,hy-.12]:null};
  const nth=s.th+s.om*dt;let p=at(nth,s.L);
@@ -1676,7 +1677,7 @@ function swingTick(dt,ix,iy,jump){const s=P.sw;if(!s){P.mode='normal';return}P.c
  if(Math.abs(s.om)>.3&&!climbing)P.face=s.om>0?1:-1;if(Math.abs(ix)>.3)P.face=Math.sign(ix);P.topY=P.y;
  if(climbing||Math.abs(ix)>.3){const f=Math.abs(ix)>.3?Math.sign(ix):P.face;const pf=P.face,pg=P.ground,pv=P.vy;P.face=f;P.ground=false;P.vy=0;if(tryLedge(f)){P.sw=null;return}P.face=pf;P.ground=pg;P.vy=pv}
  if(jump){if(iy>.5)swingRelease();else swingKick()}}
-function swingRelease(){const s=P.sw;if(!s)return;P.relGrab=1.4;const v=s.om*s.L;P.mode='normal';P.vx=v*Math.cos(s.th);P.vy=-v*Math.sin(s.th)-3.2;P.jumped=1;P.ground=false;P.sw=null;P.flop=0}
+function swingRelease(){const s=P.sw;if(!s)return;P.relGrab=1.4;const v=s.om*s.L;P.mode='normal';P.vx=v*Math.cos(s.th);P.vy=-v*Math.sin(s.th)-2.6;P.fling=1;P.jumped=1;P.ground=false;P.sw=null;P.flop=0}
 function swingKick(){const s=P.sw;const wr=!canFit(P.x+.14,P.y,P.w,P.h),wl=!canFit(P.x-.14,P.y,P.w,P.h);if(s.L<=.95&&ledgeFor(s.a)){if(climbRope(s,.6))return}else{const nl=Math.max(.85,s.L-.6),hx=s.a.x+nl*Math.sin(s.th),hy=s.a.y+nl*Math.cos(s.th);if(canFit(hx-P.w/2,hy-.12,P.w,P.h)){s.om*=s.L/nl;s.L=nl;P.x=hx-P.w/2;P.y=hy-.12;P.climbPh=(P.climbPh||0)+1;P.climbing=.25}}
  if(wr||wl){const side=wr?1:-1;s.om+=-side*2.6/Math.max(1,s.L);P.face=-side;dustAt(P.x+P.w/2+side*.3,P.y+P.h*.7,4)}else s.om*=.8;sfx('jump');P.kickT=.25}
 // --- poses ---
@@ -1745,7 +1746,7 @@ function drawWhip(mm,cX,cY,t){if(!mm)return;let hand;try{hand=mm.toW(mm.r.hF||[0
 function drawWhipAim(t,cX,cY){if(equip!=='whip'||!owned.includes('whip')||P.mode!=='normal'||P.whipT>0||P.state==='prone'||P.blocking)return;
  const mag=P.aimMag||0;if(mag<=.35)return;const W=whipAimCalc(P.aimX,P.aimY,mag),[ox,oy]=whipOrigin(W.low),dx=Math.cos(W.a),dy=Math.sin(W.a);
  let len=WL,wall=false;for(let s=.3;s<=WL;s+=.08)if(solidT(ox+dx*s,oy+dy*s)){len=s;wall=true;break}
- let anc=null;if(dy<-.3){let bd=.62;for(const a of anchors){const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)));if(ang<bd){bd=ang;anc=a}}}
+ let anc=null;if(dy<-.3){let bd=.62;for(const a of anchors){const vx=a.x-ox,vy=a.y-oy,d=Math.hypot(vx,vy);if(d<.6||d>WL+.7)continue;const ang=Math.acos(Math.max(-1,Math.min(1,(vx*dx+vy*dy)/d)))-(a.prop?.25:0);if(ang<bd){bd=ang;anc=a}}}
  let hard=false;if(!anc&&dy<-.3){let gl=wall?len:0;if(!gl)for(let q=WL;q<=WLU;q+=.08)if(solidT(ox+dx*q,oy+dy*q)){gl=q;break}if(gl>.7&&oy+dy*gl<P.y+.1){anc={x:ox+dx*(gl-.06),y:oy+dy*(gl-.06)};hard=!hookable(ox+dx*(gl+.05),oy+dy*(gl+.05))}}if(!anc)return;const X=x=>x*T-cX,Y=y=>y*T-cY,pulse=.6+.4*Math.sin(t*8);ctx.save();
  const r=T*.3;ctx.strokeStyle=hard?`rgba(230,110,90,${.35+.25*pulse})`:`rgba(140,230,255,${.5+.4*pulse})`;if(hard){ctx.lineWidth=Math.max(1.5,T*.05);const x=X(anc.x),y=Y(anc.y),q=r*.55;ctx.beginPath();ctx.moveTo(x-q,y-q);ctx.lineTo(x+q,y+q);ctx.moveTo(x+q,y-q);ctx.lineTo(x-q,y+q);ctx.stroke()}ctx.lineWidth=Math.max(1.5,T*.05);ctx.beginPath();ctx.arc(X(anc.x),Y(anc.y),r,0,7);ctx.stroke();
  ctx.restore()}
@@ -1930,6 +1931,13 @@ function vilBuild(){
   else if(cx>=97&&cx<100&&cy>=69||cx>=94&&cx<97&&cy>=72||cx>=91&&cx<94&&cy>=75)v=3;  // right steps
   if(cx===0||cx===CW-1)v=4;
   map[i]=v;if(wat.length>i)wat[i]=0}
+ // the undercroft: swing test course under the village floor
+ for(let cy=78;cy<=128;cy++)for(let cx=0;cx<CW;cx++){const i=cy*CW+cx;let m=map[i];
+  if(cy>=82){const room=cx>=6&&cx<114&&cy<100,chasm=cx>=30&&cx<96&&cy>=100&&cy<124;m=room||chasm?0:(cy>=124||cx<6||cx>=114?2:1);if(cx===0||cx===CW-1)m=4}
+  if(cy<82&&((cx>=15&&cx<18)||(cx>=105&&cx<108)))m=0;
+  map[i]=m;hp[i]=0;if(wat.length>i)wat[i]=0}
+ ladders=ladders.filter(l=>!(l.x<40&&l.top>20&&l.top<45));for(const x of[5.5,35.5])ladders.push({x,top:26,bot:100/CS});ladders.push({x:10.35,top:100/CS,bot:124/CS},{x:31.65,top:100/CS,bot:124/CS});
+ const RT=82/CS;VIL.rings=[];
  const F=26,L=22,P_=[];const add=(k,x,y,o={})=>P_.push({k,x,y,...o});
  add('houseA',6,L);add('houseA',35.6,L,{flip:1});
  add('rack',3.4,F);add('barrels',1.4,F);add('table',8.2,F);add('barrels',11.3,F,{flip:1});
@@ -1941,9 +1949,12 @@ function vilBuild(){
  add('banR',13,vCeil(13),{hang:1,drop:20.3-vCeil(13)});add('banB',24.2,vCeil(24.2),{hang:1,drop:20.2-vCeil(24.2)});add('banR',31.3,vCeil(31.3),{hang:1,drop:20-vCeil(31.3)});
  add('chains',18.6,vCeil(18.6),{hang:1,drop:20.4-vCeil(18.6)});add('chains',33.6,vCeil(33.6),{hang:1,flip:1,drop:Math.max(0,19.6-vCeil(33.6))});
  VIL.bunt=[[2.2,19.6,11.4,19.8],[12,20.7,17.2,21.4],[17.2,21.4,23.6,20.8],[33.6,19.4,38.8,19.6]];VIL.posts=[[2.5,22.67],[11.2,22.67],[34,22.67],[37.6,22.67]];
+ [[11.3,30.4],[14.3,30.9],[17.3,30.4],[20.3,30.9],[23.3,30.4],[26.3,30.9],[29.3,30.4]].forEach(([x,y],i)=>{if(i%3===1)P_.push({k:'lantern',x,y:RT,hang:1,lamp:1,drop:y-RT-.1});else VIL.rings.push({x,y,top:RT})});
+ for(const x of[3.5,8,34,38])P_.push({k:'lantern',x,y:RT,hang:1,lamp:1,drop:.4});
+ P_.push({k:'banB',x:7,y:RT,hang:1,drop:.2},{k:'banR',x:36.5,y:RT,hang:1,drop:.2},{k:'barrels',x:2.6,y:100/CS},{k:'cart',x:37.6,y:100/CS});
  VIL.props=P_;VIL.on=true;
  // whip anchors: lantern rings and low chain hooks
- anchors=anchors.filter(a=>!(a.x<40&&a.y>14&&a.y<28));
+ anchors=anchors.filter(a=>!(a.x<40&&a.y>14&&a.y<45));for(const r of VIL.rings)anchors.push({x:r.x,y:r.y,prop:{k:'ring'}});
  for(const p of P_){const d=p.drop>0?p.drop:0;if(p.lamp)anchors.push({x:p.x,y:p.y+d+.1,prop:p});
   else if(p.k==='chains'){const hy=p.y+d+2.15;if(hy<24)anchors.push({x:p.x+(p.flip?.2:-.2),y:hy,prop:p})}}}
 function drawVillage(cX,cY,t){if(!VIL.on)return;const s=MLD,g=ctx;g.imageSmoothingEnabled=false;
@@ -1956,13 +1967,14 @@ function drawVillage(cX,cY,t){if(!VIL.on)return;const s=MLD,g=ctx;g.imageSmoothi
   else{g.translate(Math.round(X),Math.round(Y));if(p.flip)g.scale(-1,1);g.drawImage(a.im,-Math.round(w/2),-Math.round(h),Math.round(w),Math.round(h))}
   g.restore();
   if(p.lit){g.save();g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const ph=(t*1.6+i/5)%1,fx=X+(Math.sin(i*7.1+t*3)*5-1)*s,fy=Y-(14+ph*18)*s,r=(4.5*(1-ph)+1)*s;g.fillStyle=`rgba(255,${150+ph*60|0},40,${.55*(1-ph)})`;g.beginPath();g.arc(fx,fy,r,0,7);g.fill()}g.restore()}}
- vilBunt(cX,cY,t,s);g.imageSmoothingEnabled=true}
+ vilRings(cX,cY,s);vilBunt(cX,cY,t,s);g.imageSmoothingEnabled=true}
 function villageLights(cX,cY,t){if(!VIL.on)return;const f=a=>1+Math.sin(t*a)*.04+Math.sin(t*a*2.3)*.025;
  for(const p of VIL.props){const X=p.x*T-cX;if(X<-6*T||X>W+6*T)continue;
   if(p.lit)light(X,(p.y-.6)*T-cY,5.2*T*f(9));
   else if(p.forge)light(X,(p.y-.6)*T-cY,3.2*T*f(5),.9);
   else if(p.lamp)light(X,p.y*T-cY+(p.drop>0?p.drop*T:0)+.6*T,2.7*T*f(7),.9);
-  else if(p.k==='houseA'||p.k==='houseB')light(X,(p.y-.9)*T-cY,2*T,.6)}}
+  else if(p.k==='houseA'||p.k==='houseB')light(X,(p.y-.9)*T-cY,2*T,.6)}
+ for(const r of VIL.rings)light(r.x*T-cX,(r.y+.1)*T-cY,1.1*T,.6)}
 
 function vilPosts(cX,cY,s){const g=ctx,R=Math.round;for(const[x,y]of VIL.posts){const X=R(x*T-cX),Y=R(y*T-cY),B=R(26*T-cY),w=R(6*s);
  g.fillStyle='#120b07';g.fillRect(X-w/2-R(s),Y,w+R(2*s),B-Y);g.fillStyle='#5b3a1f';g.fillRect(X-w/2,Y,w,B-Y);g.fillStyle='#7a5230';g.fillRect(X-w/2,Y,R(2*s),B-Y);
@@ -1974,6 +1986,11 @@ function vilBunt(cX,cY,t,s){const g=ctx,C=['#b3262b','#d9a53a','#2f5aa8','#e8e0c
  for(let i=1;i<n;i++){const p=pt(i/n),fw=4*s,fh=(7+Math.sin(t*2.1+i)*.6)*s,sw=Math.sin(t*1.9+i*1.3+ax)*1.2*s;
   g.fillStyle='#1a120c';g.beginPath();g.moveTo(p[0]-fw-s,p[1]-s*.5);g.lineTo(p[0]+fw+s,p[1]-s*.5);g.lineTo(p[0]+sw,p[1]+fh+s*1.4);g.fill();
   g.fillStyle=C[i%4];g.beginPath();g.moveTo(p[0]-fw,p[1]);g.lineTo(p[0]+fw,p[1]);g.lineTo(p[0]+sw,p[1]+fh);g.fill()}}}
+
+function vilRings(cX,cY,s){const g=ctx,R=Math.round;for(const r of VIL.rings){const X=R(r.x*T-cX),Y0=R(r.top*T-cY),Y=R(r.y*T-cY);if(X<-T||X>W+T||Y<-T||Y0>H)continue;
+ g.fillStyle='#1c1410';g.fillRect(X-R(s),Y0,R(2*s),Y-Y0-R(4*s));g.fillStyle='#55504a';for(let y=Y0;y<Y-R(5*s);y+=R(4*s))g.fillRect(X-R(s*.5),y,R(s),R(2*s));
+ const rr=5.5*s,c=[X,Y+rr-R(4*s)];g.lineWidth=Math.max(2,3.4*s);g.strokeStyle='#120c08';g.beginPath();g.arc(c[0],c[1],rr,0,7);g.stroke();
+ g.lineWidth=Math.max(1,1.6*s);g.strokeStyle='#a5845c';g.beginPath();g.arc(c[0],c[1],rr,0,7);g.stroke();g.strokeStyle='#c9a36a';g.beginPath();g.arc(c[0],c[1],rr,PI*1.1,PI*1.6);g.stroke()}}
 
 /* ---------- Kid mode: free digging ---------- */
 let KID=false;
@@ -2338,7 +2355,7 @@ function update(dt){if(KID)kidTick(dt);window.__whipBusy=P.whipT>0||P.mode==='sw
  else if(P.mode==='pull'){P.pullT+=dt;{const L=P.ledge,u=Math.min(1,P.pullT/1.05),e=u*u*(3-2*u);if(L.sy!=null){P.y=L.sy+(L.top-P.h-.002-L.sy)*e;P.x=L.sx+(L.destX-L.sx)*Math.max(0,(u-.55)/.45)}}if(P.pullT>=1.05){const L=P.ledge;P.x=L.destX;P.y=L.top-P.h-.002;P.mode='normal';P.ledge=null;P.vy=0;dustAt(P.x+P.w/2,L.top,4)}}
  else if(P.mode==='throw'){P.throwT+=dt;if(P.throwT>=.85&&P.pendingRope){ropes.push(P.pendingRope);P.rope=P.pendingRope;dustAt(P.pendingRope.x,P.pendingRope.top,6);P.pendingRope=null}
   if(P.throwT>=1.3){P.mode='rope';P.climbD=0;P.x=P.rope.x-P.w/2}}
- else if(P.mode==='swing'){if(I.whip){I.whip=false;swingRelease()}else swingTick(dt,ix,iy,jp)}
+ else if(P.mode==='swing'){I.whip=false;if(!WH)swingRelease();else swingTick(dt,ix,iy,jp)}
  else if(P.mode==='grab'){grabTick(dt);P.vx=0;P.vy=Math.min(20,P.vy+30*dt);moveY(P,P.vy*dt)}
  else if(P.mode==='rope'||P.mode==='ladder'){const R=P.mode==='rope'?P.rope:P.lad;P.x+=((R.x-P.w/2)-P.x)*Math.min(1,dt*14);
   if(Math.abs(iy)>.3){const before=P.y;moveY(P,iy*(P.mode==='rope'?2.4:2.6)*dt);if(P.y<R.top+.05&&P.mode==='rope')P.y=R.top+.05;if(P.mode==='ladder'&&P.y+P.h<R.top+.02)P.y=R.top+.02-P.h;P.climbD+=before-P.y;if(iy>0&&P.ground){P.mode='normal';P.rope=P.lad=null}}
@@ -2351,7 +2368,7 @@ function update(dt){if(KID)kidTick(dt);window.__whipBusy=P.whipT>0||P.mode==='sw
   if(rp)startPlace('rope');if(lp)startPlace('ladder');
   if(P.mode==='normal'){
    const prone=P.state==='prone',crouch=P.state==='crouch',lock=ACT_LOCK()||P.swingT>0&&P.swingT<.45;
-   if(iy<-.6&&!prone&&!crouch&&ladAt()){P.lad=ladAt();P.mode='ladder';P.climbD=0;P.vx=P.vy=0}
+   if(iy<-.6&&!prone&&!crouch&&!WH&&!(P.whipT>0)&&ladAt()){P.lad=ladAt();P.mode='ladder';P.climbD=0;P.vx=P.vy=0}
    else if(iy<-.6&&!prone&&!crouch&&ropeAt()){P.rope=ropeAt();P.mode='rope';P.climbD=0;P.vx=P.vy=0}
    if(P.mode==='normal'){
     const wAng=Math.abs(Math.atan2(-iy,Math.abs(ix))),walk=lock||(P.digging&&(I.swingHeld||KB.x)&&wAng>.2)?0:(Math.abs(ix)>.22&&(wAng<1.2||prone||crouch))?Math.sign(ix):0;
@@ -2360,7 +2377,7 @@ function update(dt){if(KID)kidTick(dt);window.__whipBusy=P.whipT>0||P.mode==='sw
     P.blocking=!!((I.defHeld||KB.v)&&P.hasTools&&!prone&&!P.latch&&!lock);if(P.blocking){P.digging=false;P.digAnim=0;P.swingQ=0}
     const slow=P.slowT>0?.45:1,spd=slow*(P.swim?1.7:P.inWater?1.4:P.blocking?.8:prone?1.0:crouch?.9:(mag>.86&&wAng<.75?5:2.6));
     const drop=!P.ground&&P.dropping;
-    if(drop){P.vx+=(walk*.6-P.vx)*Math.min(1,dt*3);P.vx=Math.max(-.9,Math.min(.9,P.vx))}else P.vx+=(walk*spd-P.vx)*Math.min(1,dt*12);
+    if(P.fling&&(P.ground||P.inWater))P.fling=0;if(drop){P.vx+=(walk*.6-P.vx)*Math.min(1,dt*3);P.vx=Math.max(-.9,Math.min(.9,P.vx))}else if(P.fling){if(!(walk&&Math.sign(walk)===Math.sign(P.vx)&&Math.abs(P.vx)>spd))P.vx+=(walk*spd-P.vx)*Math.min(1,dt*(walk?2.5:.8))}else P.vx+=(walk*spd-P.vx)*Math.min(1,dt*12);
     if(jp&&P.swim&&!lock){P.vy=Math.min(P.vy,-4.2);P.jumped=1;SP.waves.push({x:P.x+P.w/2,y:P.surf,t:0,a:.5})}
     else if(jp&&P.ground&&!prone&&!lock){if(crouch){if(fitsAs('stand')){setDims('stand');hud()}}else{P.vy=-8.9;P.ground=false;P.jumped=1;sfx('jump');dustAt(P.x+P.w/2,P.y+P.h,3)}}
     const wg=P.ground;P.vy=Math.min(20,P.vy+30*dt);if(P.inWater)waterForce(dt);P.stepped=0;P.ground=wg;moveX(P,P.vx*dt,true);moveY(P,P.vy*dt);
@@ -2384,7 +2401,7 @@ function update(dt){if(KID)kidTick(dt);window.__whipBusy=P.whipT>0||P.mode==='sw
     if(!P.digging&&P.swingT<=0)P.digAnim=0;
     if(fp&&!prone&&!P.blocking&&P.shootT<=0&&P.swingT<=0){if(inv.pebble>0){P.shootT=.001;faceEnemy(16)}else say('Out of pebbles. Dig stone or buy some at camp.')}}}}
  if(P.swingT>0){const b=P.swingT;P.swingT+=dt*1.3;if(b<.36&&P.swingT>=.36)doHit();if(P.swingT>=.85)P.swingT=0}
- if(I.whip){I.whip=false;if(P.tether)P.tether=null;else whipStart(ix,iy,mag)}whipTick(dt);tetherTick(dt,ix,iy,jp);
+ if(I.whip){I.whip=false;if(!P.tether)whipStart(ix,iy,mag)}if(P.tether&&!WH)P.tether=null;whipTick(dt);tetherTick(dt,ix,iy,jp);
  if(P.shootT>0){const b=P.shootT;P.shootT+=dt*2;if(b<1.05&&P.shootT>=1.05){inv.pebble--;hud();fireShot()}if(P.shootT>=1.7)P.shootT=0}
  {const still=P.ground&&P.mode==='normal'&&!P.digging&&Math.abs(P.vx)<.3&&P.state==='stand'&&P.landT<=0,dig=I.swingHeld||KB.x||KB.j,want=still&&!dig?(iy>.6?1:iy<-.6&&!ladAt()&&!ropeAt()?-1:0):0;
   P.lookHold=want&&want===P.lookDir?(P.lookHold||0)+dt:0;P.lookDir=want;const tg=P.lookHold>.3?(want>0?3.2:-2.4):0;P.camLook=(P.camLook||0)+(tg-(P.camLook||0))*Math.min(1,dt*(tg?2.5:5))}
