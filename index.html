@@ -129,7 +129,7 @@ body *{font-style:normal!important}
       <li><b>Sling</b> fires a pebble. Digging stone gives pebbles.</li>
     </ul>
     <p class="note">Keyboard: arrows/WASD, Space jump, hold X to dig, hold V guard, E look/grab, Q eat, T torch, F use item, G switch tool, C crouch, R rope, L ladder, M camp.<br>Working title. Prototype: placeholder numbers. Every world is random.</p>
-    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 7, 7:12 PM</div>
+    <button class="btn" id="startBtn" disabled>Carving the world…</button><div style="margin-top:10px;font:italic 12px Georgia,serif;opacity:.55">Version: Dec 8, 3:58 PM</div>
   </div>
 </div>
 <div class="ov" id="bag" hidden><div class="card bagc">
@@ -147,7 +147,7 @@ body *{font-style:normal!important}
  <label class="set">Music<input type="range" id="volMus" min="0" max="100" step="1"><output id="oMus"></output></label>
  <label class="set">Sounds<input type="range" id="volSfx" min="0" max="100" step="1"><output id="oSfx"></output></label>
  <label class="set">Voice<input type="range" id="volVox" min="0" max="100" step="1"><output id="oVox"></output></label>
- <div class="foot"><button class="btn" id="skinBtn">Look: New</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="setX">Close</button></div>
+ <div class="foot"><button class="btn" id="skinBtn">Look: New</button><button class="btn" id="liteBtn">Light: New</button><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="setX">Close</button></div>
  <p class="note" style="margin-top:10px">The voice uses your device's built-in speech, so it sounds different on every phone.</p></div></div>
 <div class="ov" id="shop" hidden>
   <div class="card">
@@ -1339,6 +1339,7 @@ function speak(m){if(!('speechSynthesis' in window)||SET.vox<=0||NOSPEAK.test(m)
 /* --- settings panel --- */
 function bindSet(id,o,k){const el=$(id),ou=$(o);el.value=SET[k];ou.textContent=SET[k];el.oninput=()=>{SET[k]=+el.value;ou.textContent=SET[k];applyVol();saveSet()}}
 bindSet('volMus','oMus','mus');bindSet('volSfx','oSfx','sfx');bindSet('volVox','oVox','vox');
+{const b=$('liteBtn'),sync=()=>b.textContent='Light: '+(lightNew()?'New':'Classic');sync();b.onclick=()=>{SET.light=lightNew()?'classic':'new';saveSet();sync()}}
 $('gearBtn').addEventListener('click',()=>{$('settings').hidden=false;if(ready)paused=true});
 $('setX').onclick=()=>{$('settings').hidden=true;if(ready&&$('bag').hidden&&$('shop').hidden)paused=false;if(SET.vox>0)speak('Right. Back to it.')};
 
@@ -1971,10 +1972,10 @@ function drawVillage(cX,cY,t){if(!VIL.on)return;const s=MLD,g=ctx;g.imageSmoothi
 function villageLights(cX,cY,t){if(!VIL.on)return;const f=a=>1+Math.sin(t*a)*.04+Math.sin(t*a*2.3)*.025;
  for(const p of VIL.props){const X=p.x*T-cX;if(X<-6*T||X>W+6*T)continue;
   if(p.lit)light(X,(p.y-.6)*T-cY,5.2*T*f(9));
-  else if(p.forge)light(X,(p.y-.6)*T-cY,3.2*T*f(5),.9);
+  else if(p.forge)light(X,(p.y-.6)*T-cY,3.2*T*f(5),.9,[1,.55,.3]);
   else if(p.lamp)light(X,p.y*T-cY+(p.drop>0?p.drop*T:0)+.6*T,2.7*T*f(7),.9);
   else if(p.k==='houseA'||p.k==='houseB')light(X,(p.y-.9)*T-cY,2*T,.6)}
- for(const r of VIL.rings)light(r.x*T-cX,(r.y+.1)*T-cY,1.1*T,.6)}
+ for(const r of VIL.rings)light(r.x*T-cX,(r.y+.1)*T-cY,1.1*T,.6,[.95,.88,.72])}
 
 function vilPosts(cX,cY,s){const g=ctx,R=Math.round;for(const[x,y]of VIL.posts){const X=R(x*T-cX),Y=R(y*T-cY),B=R(26*T-cY),w=R(6*s);
  g.fillStyle='#120b07';g.fillRect(X-w/2-R(s),Y,w+R(2*s),B-Y);g.fillStyle='#5b3a1f';g.fillRect(X-w/2,Y,w,B-Y);g.fillStyle='#7a5230';g.fillRect(X-w/2,Y,R(2*s),B-Y);
@@ -2503,7 +2504,65 @@ function drawMinerAt(Q,cX,cY,dt){
  window.__P=P;const fa=(Q.view!=='back'||lastKey==='ladder')&&skinOn()&&frameAnim(dt);if(fa&&fa.wx!=null){ox=(fa.wx*T-cX)/MLD;oy=(fa.wy*T-cY)/MLD}let M=g.getTransform();const r=fa?drawFrame(fa,ox,oy,F):Q.view==='back'?drawBack(Q):drawMiner(Q,dt);if(fa)M=new DOMMatrix([k*F,0,0,k,Math.round(ox),Math.round(oy)]);if(!fa&&Q.view!=='back'&&Q.load>.05&&Q.pa!=null&&Q.hB)drawLoad(Q,Q.loadCol);
  if(Q.flash>0){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(255,70,60,${.6*Q.flash})`;g.fillRect(0,0,ml.width,ml.height);g.globalCompositeOperation='source-over'}
  const toW=p=>{const q=M.transformPoint(new DOMPoint(p[0],p[1]));return[(q.x*MLD+cX)/T,(q.y*MLD+cY)/T]};return{r,toW}}
-function light(x,y,r,s=1){const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(.5,`rgba(0,0,0,${s*.82})`);gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(x-r,y-r,r*2,r*2)}
+function light(x,y,r,s=1,col){if(lightNew()){LT.list.push([x,y,r,s,col||WARM]);return}const gr=dctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(.5,`rgba(0,0,0,${s*.82})`);gr.addColorStop(1,'rgba(0,0,0,0)');dctx.fillStyle=gr;dctx.fillRect(x-r,y-r,r*2,r*2)}
+/* ---------- shared lighting: one set of lights for rock, back wall, background and sprites ---------- */
+const LT={cv:cnv(1),list:[],w:0,h:0,lum:null,lumV:null,sunTop:null,sunMV:-1};LT.cx=LT.cv.getContext('2d');
+const WARM=[1,.72,.45],SUNC=[1,.96,.86],LBAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v+.5)/16);
+function lightNew(){return SET.light!=='classic'}
+const hexRGB=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};
+let mapVer=0;
+function cellLum(cx,cy){const i=cy*CW+cx,v=map[i];if(!LT.lum){LT.lum=new Uint8Array(CW*CH*25);LT.lumV=new Uint8Array(CW*CH)}
+ if(LT.lumV[i]!==v+1){const e=VIS[v]||VIS[mat(v)]||['loam'],info=TA.M[e[0]]||TA.M.loam,ore=info.ore?e[0]:null,hk=e[1]||info.host||e[0];
+  for(let j=0;j<5;j++)for(let q=0;q<5;q++){const gx=((cx*5+q)%150+150)%150,gy=((cy*5+j)%150+150)%150,pcx=gx/5|0,pcy=gy/5|0;
+   let col=ore?TA.orePx(ore,pcx/3|0,pcy/3|0,(pcx%3)*5+gx%5,(pcy%3)*5+gy%5,gx,gy):null;if(!col)col=TA.basePx(hk,gx,gy);
+   const n=parseInt(col.slice(1),16);LT.lum[i*25+j*5+q]=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)|0}
+  LT.lumV[i]=v+1}
+ return i*25}
+// light that can't pass through rock: which small blocks a light reaches
+function lightVis(lxw,lyw,rc){const c=T/CS,lcx=lxw/c,lcy=lyw/c,bx=Math.floor(lcx)-rc,by=Math.floor(lcy)-rc,sz=rc*2+1,f=new Float32Array(sz*sz),g=new Float32Array(sz*sz);
+ for(let j=0;j<sz;j++)for(let i=0;i<sz;i++){const X=bx+i,Y=by+j,dx=X+.5-lcx,dy=Y+.5-lcy,len=Math.hypot(dx,dy);if(len>rc+.8)continue;const n=Math.ceil(len*2),tS=solidC(X,Y),L0x=Math.floor(lcx),L0y=Math.floor(lcy);let ok=1,lp=-1e9;
+  for(let st=1;st<n;st++){const px=Math.floor(lcx+dx*st/n),py=Math.floor(lcy+dy*st/n);if(px===X&&py===Y)break;const key=py*1e5+px;if(key===lp||(px+.5-lcx)**2+(py+.5-lcy)**2<3.2)continue;lp=key;if(solidC(px,py)){if(!tS){ok=0;break}ok*=.5;if(ok<.05){ok=0;break}}}f[j*sz+i]=ok}
+ for(let j=0;j<sz;j++)for(let i=0;i<sz;i++){let s=0,n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const I=i+a,J=j+b;if(I<0||J<0||I>=sz||J>=sz)continue;const w=a||b?1:2;s+=f[J*sz+I]*w;n+=w}g[j*sz+i]=Math.max(f[j*sz+i]*.75,s/n)}
+ return{g,bx,by,sz}}
+function visAt(V,wx,wy){const c=T/CS,u=wx/c-.5-V.bx,v=wy/c-.5-V.by,x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0,s=V.sz,G=(i,j)=>i<0||j<0||i>=s||j>=s?0:V.g[j*s+i];
+ return G(x0,y0)*(1-fx)*(1-fy)+G(x0+1,y0)*fx*(1-fy)+G(x0,y0+1)*(1-fx)*fy+G(x0+1,y0+1)*fx*fy}
+function lightPass(cX,cY,t,amb){
+ const c=T/CS,a=c/5,gw=Math.ceil(W/a)+3,gh=Math.ceil(H/a)+3,k=gw*gh>95000?2:1,gx0=Math.floor(cX/a)-1,gy0=Math.floor(cY/a)-1,w=Math.ceil(gw/k),h=Math.ceil(gh/k),n=w*h;
+ if(LT.w!==w||LT.h!==h){LT.w=w;LT.h=h;LT.cv.width=w;LT.cv.height=h;LT.img=LT.cx.createImageData(w,h);LT.sol=new Uint8Array(n);LT.dA=new Uint8Array(n);LT.L=new Float32Array(n*3);LT.lm=new Float32Array(n);LT.sky=new Uint8Array(n)}
+ const sol=LT.sol,dA=LT.dA,L=LT.L,lm=LT.lm,sky=LT.sky,ka=k*a;
+ for(let y=0;y<h;y++){const gy=gy0+y*k+(k>>1),cy=Math.floor(gy/5);for(let x=0;x<w;x++){const gx=gx0+x*k+(k>>1),cx=Math.floor(gx/5),i=y*w+x,s=solidC(cx,cy);
+  sol[i]=s?1:0;sky[i]=!s&&cy<0?1:0;if(s&&cx>=0&&cx<CW&&cy>=0&&cy<CH&&map[cy*CW+cx]){const b=cellLum(cx,cy);lm[i]=LT.lum[b+(gy-cy*5)*5+(gx-cx*5)]/255}else lm[i]=.3}}
+ {const hx0=Math.max(0,Math.floor(((P.x-.3)*T/a-gx0)/k)),hx1=Math.min(w-1,Math.ceil(((P.x+P.w+.3)*T/a-gx0)/k)),hy0=Math.max(0,Math.floor(((P.y-.3)*T/a-gy0)/k)),hy1=Math.min(h-1,Math.ceil(((P.y+P.h)*T/a-gy0)/k));for(let y=hy0;y<=hy1;y++)for(let x=hx0;x<=hx1;x++)sol[y*w+x]=0} // the explorer is always lit as a figure standing in the open
+ for(let i=0;i<n;i++)dA[i]=sol[i]?8:0;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(!dA[i])continue;let d=dA[i];if(x>0&&dA[i-1]+1<d)d=dA[i-1]+1;if(y>0&&dA[i-w]+1<d)d=dA[i-w]+1;dA[i]=d}
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(!dA[i])continue;let d=dA[i];if(x<w-1&&dA[i+1]+1<d)d=dA[i+1]+1;if(y<h-1&&dA[i+w]+1<d)d=dA[i+w]+1;dA[i]=d}
+ for(let i=0;i<n;i++){if(sky[i]){L[i*3]=L[i*3+1]=L[i*3+2]=1}else{L[i*3]=amb*.95;L[i*3+1]=amb*.92;L[i*3+2]=amb*1.12}}
+ // surface direction of a pixel (which way the rock faces) + how deep into the rock it is
+ const NRM=(i,x,y,o)=>{if(sol[i]){const gX=(x>0?dA[i-1]:8)-(x<w-1?dA[i+1]:8),gY=(y>0?dA[i-w]:8)-(y<h-1?dA[i+w]:8),bX=(x>0?lm[i-1]:.3)-(x<w-1?lm[i+1]:.3),bY=(y>0?lm[i-w]:.3)-(y<h-1?lm[i+w]:.3);
+   let nx=gX*.6+bX*2.2,ny=gY*.6+bY*2.2,nz=.9;const l=Math.hypot(nx,ny,nz);o[0]=nx/l;o[1]=ny/l;o[2]=nz/l;o[3]=.3+.7*Math.exp(-(dA[i]*k-1)/2)}else{o[0]=0;o[1]=0;o[2]=1;o[3]=1}};
+ const nv=[0,0,1,1];
+ const add=(i,col,v)=>{L[i*3]+=col[0]*v;L[i*3+1]+=col[1]*v;L[i*3+2]+=col[2]*v};
+ // point lights (torch, fires, lanterns, gems, mushrooms)
+ for(const [px,py,r,s,col] of LT.list){if(px<-r||py<-r||px>W+r||py>H+r)continue;const V=lightVis(px+cX,py+cY,Math.ceil(r/c)+1),lx=((px+cX)/a-gx0)/k,ly=((py+cY)/a-gy0)/k,rl=r/ka;
+  const x0=Math.max(0,Math.floor(lx-rl)),x1=Math.min(w-1,Math.ceil(lx+rl)),y0=Math.max(0,Math.floor(ly-rl)),y1=Math.min(h-1,Math.ceil(ly+rl));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*w+x;if(sky[i])continue;const dx=lx-x-.5,dy=ly-y-.5,d=Math.hypot(dx,dy),u=d/rl;if(u>=1)continue;
+   const prof=u<.5?1-.36*u:.82*(1-(u-.5)*2);let vis=visAt(V,(gx0+(x+.5)*k)*a,(gy0+(y+.5)*k)*a);if(vis<=0)continue;
+   NRM(i,x,y,nv);const lz=(sol[i]?18:30)/k;
+   if(!sol[i]&&d>1){const sx=Math.round(x+.5+dx/d*4/k-.5),sy=Math.round(y+.5+dy/d*4/k-.5);if(sx>=0&&sy>=0&&sx<w&&sy<h&&sol[sy*w+sx])vis*=.4}
+   const dif=Math.max(0,(nv[0]*dx+nv[1]*dy+nv[2]*lz)/Math.hypot(dx,dy,lz));add(i,col,s*prof*vis*(.35+.75*dif)*nv[3]*1.15)}}
+ // daylight down open shafts (Dad's pit, the surface)
+ if(!VIL.on&&cY<(SP.floorY+6)*T){const cx0=Math.floor((gx0*a)/c)-1,cx1=Math.ceil(((gx0+w*k)*a)/c)+1,top={};
+  for(let cx=cx0;cx<=cx1;cx++){let y=0;if(cx<0||cx>=CW){top[cx]=-1;continue}while(y<CH&&!map[y*CW+cx])y++;top[cx]=y}
+  const sv=(cx,cy)=>{const tp=top[cx];return tp===undefined?0:cy<=tp?1:0},svs=(wx,wy)=>{const u=wx/c-.5,v=wy/c-.5,x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0;let s=0;
+   for(const [ox,oy,wt] of [[0,0,(1-fx)*(1-fy)],[1,0,fx*(1-fy)],[0,1,(1-fx)*fy],[1,1,fx*fy]]){const X=x0+ox,Y=y0+oy;s+=wt*(sv(X-1,Y)*.25+sv(X,Y)*.5+sv(X+1,Y)*.25)}return s};
+  const lz=.6;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(sky[i])continue;let vis=svs((gx0+(x+.5)*k)*a,(gy0+(y+.5)*k)*a);if(vis<=.01)continue;
+   NRM(i,x,y,nv);if(!sol[i]){const sy=y-Math.round(4/k);if(sy>=0&&sol[sy*w+x])vis*=.45}
+   const dif=Math.max(0,(-nv[1]+nv[2]*lz)/Math.hypot(1,lz));add(i,SUNC,.85*vis*(.35+.75*dif)*nv[3])}}
+ const D=LT.img.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,o=i*4,q=LBAY[(y&3)*4+(x&3)];
+  D[o]=Math.floor(Math.min(1,L[i*3])*18+q)/18*255;D[o+1]=Math.floor(Math.min(1,L[i*3+1])*18+q)/18*255;D[o+2]=Math.floor(Math.min(1,L[i*3+2])*18+q)/18*255;D[o+3]=255}
+ LT.cx.putImageData(LT.img,0,0);
+ ctx.save();ctx.globalCompositeOperation='multiply';ctx.imageSmoothingEnabled=false;ctx.drawImage(LT.cv,gx0*a-cX,gy0*a-cY,w*ka,h*ka);ctx.restore()}
+
 function draw(t,dt){
  const wpx=TW*T;let cX=wpx<W?(wpx-W)/2:Math.max(0,Math.min(wpx-W,(P.x+P.w/2)*T-W/2)),cY=Math.min(TH*T-H,(P.y+P.h/2+(P.camLook||0))*T-H*.45);
  cX+=(Math.random()-.5)*shake*T*.05;cY+=(Math.random()-.5)*shake*T*.05;CAM=[cX,cY];const k=T/TP,c=T/CS;
@@ -2557,18 +2616,19 @@ function draw(t,dt){
  for(const p of parts){if(p.k===3){ctx.fillStyle=p.c;ctx.fillRect(p.x*T-cX-sz/2,p.y*T-cY-sz/2,sz,sz)}
   else if(p.k===0){ctx.save();ctx.translate(p.x*T-cX,p.y*T-cY);ctx.rotate(p.r);ctx.fillStyle=p.c;const s=p.s*T;ctx.fillRect(-s,-s,s*2,s*2);ctx.restore()}
   else if(p.k===1){ctx.fillStyle=`rgba(170,150,130,${Math.min(.35,p.l*.4)})`;ctx.beginPath();ctx.arc(p.x*T-cX,p.y*T-cY,p.s*T,0,7);ctx.fill()}}
- // darkness
- const a=VIL.on?.82:P.y<FLOOR+2?.93:.975;
- dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,W,H);dctx.fillStyle=`rgba(5,3,2,${a})`;dctx.fillRect(0,0,W,H);dctx.globalCompositeOperation='destination-out';
+ // darkness / lighting
+ const a=VIL.on?.82:P.y<FLOOR+2?.93:.975,NL=lightNew();LT.list.length=0;
+ if(!NL){dctx.globalCompositeOperation='source-over';dctx.clearRect(0,0,W,H);dctx.fillStyle=`rgba(5,3,2,${a})`;dctx.fillRect(0,0,W,H);dctx.globalCompositeOperation='destination-out'}
  const fw=mm&&flameL?mm.toW(flameL):[P.x+P.w/2,P.y+P.h*.4];
  const lx=fw[0]*T-cX,ly=fw[1]*T-cY,TR=torchRadius()*T*(1+Math.sin(t*9)*.03+Math.sin(t*23)*.02);
  if(TR>0)light(lx,ly,TR);else light((P.x+P.w/2)*T-cX,(P.y+P.h*.5)*T-cY,T*.9,.4);
- if(!VIL.on){const by=beamY();for(let yy=0;yy<by;yy+=1.1)light(7.5*T-cX,yy*T-cY,T*(.9+Math.min(1,yy/SP.floorY)*1.1),.85);light(7.5*T-cX,(by-.5)*T-cY,2.7*T,.85);light(7.5*T-cX,(by-1.4)*T-cY,4.4*T,.32)}
+ if(!VIL.on&&NL){const by=beamY();light(7.5*T-cX,(by-.5)*T-cY,2.9*T,.6,SUNC);light(7.5*T-cX,(by-1.4)*T-cY,4.6*T,.28,SUNC)}
+ if(!VIL.on&&!NL){const by=beamY();for(let yy=0;yy<by;yy+=1.1)light(7.5*T-cX,yy*T-cY,T*(.9+Math.min(1,yy/SP.floorY)*1.1),.85);light(7.5*T-cX,(by-.5)*T-cY,2.7*T,.85);light(7.5*T-cX,(by-1.4)*T-cY,4.4*T,.32)}
  villageLights(cX,cY,t);if(SP.fireLit){const ff=floorAt(SP.fire);light(SP.fire*T-cX,(ff-.4)*T-cY,3.6*T*(1+Math.sin(t*11)*.04))}
  for(const o of torches)light(o.x*T-cX,(o.y-.1)*T-cY,3*T*Math.min(1,.4+o.fuel/o.max*3)*(1+Math.sin(t*10+o.x)*.03));
- for(const gm of gems)light(gm[0],gm[1],T*.55,.7);for(const m of shrooms)light(m[0],m[1],T*.9,.7);
- if(!VIL.on&&(!items[3]||!items[3].taken)){const mf=floorAt(SP.mush);light((SP.mush+.1)*T-cX,(mf-.2)*T-cY,T*1.3,.75)}
- ctx.drawImage(dk,0,0,W,H);drawSpiderEyes(cX,cY,t);drawAmbientEyes(cX,cY,t);
+ for(const gm of gems)light(gm[0],gm[1],T*.55,.7,[.35,.9,1]);for(const m of shrooms)light(m[0],m[1],T*.9,.7,hexRGB(m[2]));
+ if(!VIL.on&&(!items[3]||!items[3].taken)){const mf=floorAt(SP.mush);light((SP.mush+.1)*T-cX,(mf-.2)*T-cY,T*1.3,.75,[.85,.65,1])}
+ if(NL)lightPass(cX,cY,t,1-a);else ctx.drawImage(dk,0,0,W,H);drawSpiderEyes(cX,cY,t);drawAmbientEyes(cX,cY,t);
  if(TR>0){ctx.globalCompositeOperation='lighter';const wg=ctx.createRadialGradient(lx,ly,0,lx,ly,TR);wg.addColorStop(0,'rgba(255,150,60,.2)');wg.addColorStop(1,'rgba(255,150,60,0)');ctx.fillStyle=wg;ctx.fillRect(lx-TR,ly-TR,TR*2,TR*2);ctx.globalCompositeOperation='source-over'}
  drawBeam(cX,cY,t);
  for(const p of parts)if(p.k===2){ctx.fillStyle=`rgba(255,${150+p.l*80|0},60,${Math.min(1,p.l)})`;ctx.fillRect(p.x*T-cX,p.y*T-cY,2,2)}
